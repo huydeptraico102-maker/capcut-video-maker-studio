@@ -1,0 +1,185 @@
+{
+  "particleEffects": [
+    {
+      "id": "none",
+      "name": "Không có (Tắt)",
+      "category": "Cơ bản",
+      "type": "none"
+    },
+    {
+      "id": "sparkle_rise",
+      "name": "Tia sáng bay (Sôi động)",
+      "category": "Lễ hội & Âm nhạc",
+      "type": "particles",
+      "config": {
+        "shape": "glow_circle",
+        "count": 45,
+        "colors": ["#FFD700", "#FFF8DC", "#00FFFF", "#FF69B4"],
+        "direction": "up",
+        "speedRange": [1.5, 4.0],
+        "sizeRange": [2, 6],
+        "twinkle": true,
+        "blendMode": "screen"
+      }
+    },
+    {
+      "id": "bokeh_dream",
+      "name": "Đốm sáng Bokeh lung linh",
+      "category": "Lễ hội & Âm nhạc",
+      "type": "particles",
+      "config": {
+        "shape": "soft_bokeh",
+        "count": 25,
+        "colors": ["rgba(255,215,150,0.45)", "rgba(255,182,193,0.4)", "rgba(173,216,230,0.4)"],
+        "direction": "float_random",
+        "speedRange": [0.4, 1.2],
+        "sizeRange": [18, 46],
+        "blur": 6,
+        "blendMode": "screen"
+      }
+    },
+    {
+      "id": "confetti_party",
+      "name": "Pháo giấy chúc mừng",
+      "category": "Lễ hội & Âm nhạc",
+      "type": "particles",
+      "config": {
+        "shape": "confetti_rect",
+        "count": 60,
+        "colors": ["#FF3B30", "#FFCC00", "#34C759", "#007AFF", "#AF52DE"],
+        "direction": "down",
+        "speedRange": [2.0, 4.5],
+        "sizeRange": [7, 14],
+        "rotate": true,
+        "sway": true
+      }
+    },
+    {
+      "id": "snow_fall",
+      "name": "Tuyết rơi mùa đông",
+      "category": "Thời tiết & Thiên nhiên",
+      "type": "particles",
+      "config": {
+        "shape": "soft_circle",
+        "count": 70,
+        "colors": ["rgba(255,255,255,0.85)", "rgba(240,248,255,0.6)"],
+        "direction": "down",
+        "speedRange": [1.0, 2.8],
+        "sizeRange": [3, 9],
+        "sway": true
+      }
+    },
+    {
+      "id": "rain_drizzle",
+      "name": "Mưa phùn tâm trạng",
+      "category": "Thời tiết & Thiên nhiên",
+      "type": "particles",
+      "config": {
+        "shape": "rain_streak",
+        "count": 90,
+        "colors": ["rgba(200,220,255,0.45)"],
+        "direction": "down_slant",
+        "angleDeg": 12,
+        "speedRange": [8.0, 14.0],
+        "lengthRange": [15, 30]
+      }
+    },
+    {
+      "id": "sakura_petals",
+      "name": "Cánh hoa anh đào rơi",
+      "category": "Lãng mạn & Kỷ niệm",
+      "type": "particles",
+      "config": {
+        "shape": "petal",
+        "count": 35,
+        "colors": ["#FFB7C5", "#FFC0CB", "#FFE4E1"],
+        "direction": "down_slant",
+        "angleDeg": 20,
+        "speedRange": [1.2, 2.6],
+        "sizeRange": [8, 16],
+        "rotate": true,
+        "sway": true
+      }
+    },
+    {
+      "id": "autumn_leaves",
+      "name": "Lá vàng mùa thu",
+      "category": "Lãng mạn & Kỷ niệm",
+      "type": "particles",
+      "config": {
+        "shape": "leaf",
+        "count": 25,
+        "colors": ["#D2691E", "#DAA520", "#CD5C5C", "#E67E22"],
+        "direction": "down_slant",
+        "angleDeg": 15,
+        "speedRange": [1.0, 2.4],
+        "sizeRange": [10, 20],
+        "rotate": true,
+        "sway": true
+      }
+    },
+    {
+      "id": "vintage_film_dust",
+      "name": "Bụi & Vết xước phim cũ",
+      "category": "Cổ điển & Điện ảnh",
+      "type": "procedural_overlay",
+      "config": {
+        "grainOpacity": 0.12,
+        "scratchFrequency": 0.25,
+        "dustCount": 15,
+        "color": "rgba(255,250,240,0.55)",
+        "blendMode": "screen"
+      }
+    },
+    {
+      "id": "warm_light_leaks",
+      "name": "Ánh nắng rò rỉ (Light Leaks)",
+      "category": "Cổ điển & Điện ảnh",
+      "type": "animated_gradient",
+      "config": {
+        "colors": ["rgba(255,140,0,0.35)", "rgba(255,69,0,0.25)", "transparent"],
+        "pulseSpeed": 0.5,
+        "position": "top_left_to_right",
+        "blendMode": "screen"
+      }
+    }
+  ],
+  "introOutroEffects": [
+    {
+      "id": "none",
+      "name": "Không hiệu ứng (Vào thẳng)",
+      "description": "Hiển thị hình ảnh ngay lập tức từ khung hình đầu tiên, tối ưu giữ chân người xem TikTok/Reels.",
+      "config": { "type": "none", "durationSec": 0 }
+    },
+    {
+      "id": "fade_black",
+      "name": "Fade đen đầu & cuối (Chuẩn)",
+      "description": "Mờ dần từ nền đen vào ở đầu và tối dần về đen ở cuối video.",
+      "config": { "type": "fade_color", "color": "#000000", "introSec": 0.8, "outroSec": 1.0 }
+    },
+    {
+      "id": "fade_white_flash",
+      "name": "Chớp sáng trắng (Tươi sáng)",
+      "description": "Lóe sáng trắng ở đầu và tan vào ánh sáng trắng ở cuối, hợp video kỷ niệm, du lịch.",
+      "config": { "type": "fade_color", "color": "#FFFFFF", "introSec": 0.6, "outroSec": 0.8 }
+    },
+    {
+      "id": "cinema_bars_open",
+      "name": "Mở màn rạp phim (Cinema Curtain)",
+      "description": "Hai màn đen đóng kín mở dần lên trên và xuống dưới như phim chiếu rạp.",
+      "config": { "type": "curtain_vertical", "color": "#000000", "introSec": 1.0, "outroSec": 1.0 }
+    },
+    {
+      "id": "zoom_in_out",
+      "name": "Thu phóng mượt (Zoom In / Out)",
+      "description": "Khung hình phóng nhẹ từ 1.15x về 1.0x ở đầu và thu nhỏ dần ở cuối kèm mờ dần.",
+      "config": { "type": "scale_fade", "startScale": 1.15, "endScale": 0.9, "introSec": 0.8, "outroSec": 0.8 }
+    },
+    {
+      "id": "blur_to_focus",
+      "name": "Lấy nét dần (Blur Focus)",
+      "description": "Video bắt đầu từ trạng thái mờ nhòe (blur 20px) rồi rõ nét dần và mờ đi khi kết thúc.",
+      "config": { "type": "blur_fade", "maxBlurPx": 20, "introSec": 0.8, "outroSec": 0.8 }
+    }
+  ]
+}

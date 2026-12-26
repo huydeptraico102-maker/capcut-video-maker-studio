@@ -1,0 +1,172 @@
+[
+  {
+    "id": "blur_bg_rounded",
+    "name": "Nền mờ bo góc (Mặc định)",
+    "category": "Cơ bản & Hiện đại",
+    "description": "Giữ nguyên tỉ lệ ảnh gốc ở giữa, bo tròn góc, nền là chính ảnh đó phóng to làm mờ.",
+    "config": {
+      "background": { "type": "blur_image", "blurRadius": 35, "brightness": 0.75, "scale": 1.2 },
+      "foreground": { "fit": "contain", "scale": 0.88, "borderRadius": 24, "shadow": "0 12px 30px rgba(0,0,0,0.45)" }
+    }
+  },
+  {
+    "id": "full_fill_crop",
+    "name": "Lấp đầy khung hình (Tràn viền)",
+    "category": "Cơ bản & Hiện đại",
+    "description": "Phóng to và cắt cúp thông minh từ tâm để ảnh phủ kín 100% khung hình video.",
+    "config": {
+      "background": { "type": "none" },
+      "foreground": { "fit": "cover", "scale": 1.0, "borderRadius": 0, "shadow": "none" }
+    }
+  },
+  {
+    "id": "fit_black_bars",
+    "name": "Giữ nguyên gốc (Nền đen)",
+    "category": "Cơ bản & Hiện đại",
+    "description": "Hiển thị toàn bộ ảnh gốc không cắt xén trên nền đen tuyền.",
+    "config": {
+      "background": { "type": "solid", "color": "#000000" },
+      "foreground": { "fit": "contain", "scale": 1.0, "borderRadius": 0, "shadow": "none" }
+    }
+  },
+  {
+    "id": "polaroid_classic",
+    "name": "Khung ảnh Polaroid",
+    "category": "Nghệ thuật & Kỷ niệm",
+    "description": "Khung giấy trắng cổ điển với phần viền dưới dày hơn trên nền màu kem hoặc nền mờ.",
+    "config": {
+      "background": { "type": "blur_image", "blurRadius": 40, "brightness": 0.85 },
+      "foreground": {
+        "fit": "contain",
+        "scale": 0.8,
+        "frameColor": "#FFFFFF",
+        "padding": { "top": 24, "left": 24, "right": 24, "bottom": 85 },
+        "rotationDeg": -2,
+        "shadow": "0 15px 35px rgba(0,0,0,0.35)"
+      }
+    }
+  },
+  {
+    "id": "gallery_white_border",
+    "name": "Khung triển lãm (Viền trắng)",
+    "category": "Nghệ thuật & Kỷ niệm",
+    "description": "Ảnh đặt trong khung viền trắng tinh tế trên nền xám nhạt sang trọng.",
+    "config": {
+      "background": { "type": "solid", "color": "#F3F4F6" },
+      "foreground": {
+        "fit": "contain",
+        "scale": 0.82,
+        "frameColor": "#FFFFFF",
+        "padding": { "top": 20, "left": 20, "right": 20, "bottom": 20 },
+        "shadow": "0 10px 25px rgba(0,0,0,0.12)"
+      }
+    }
+  },
+  {
+    "id": "magazine_card",
+    "name": "Thẻ tạp chí (Bo góc + Viền mảnh)",
+    "category": "Nghệ thuật & Kỷ niệm",
+    "description": "Khung ảnh bo góc có đường viền trắng mỏng 2px nổi bật trên nền tối mờ.",
+    "config": {
+      "background": { "type": "blur_image", "blurRadius": 30, "brightness": 0.55 },
+      "foreground": {
+        "fit": "contain",
+        "scale": 0.85,
+        "borderRadius": 18,
+        "border": "2px solid rgba(255,255,255,0.85)",
+        "shadow": "0 14px 32px rgba(0,0,0,0.5)"
+      }
+    }
+  },
+  {
+    "id": "cinema_letterbox",
+    "name": "Điện ảnh (Thanh đen trên dưới)",
+    "category": "Điện ảnh & Cổ điển",
+    "description": "Ảnh tràn chiều ngang, thêm 2 dải đen điện ảnh (Letterbox) ở cạnh trên và dưới.",
+    "config": {
+      "background": { "type": "solid", "color": "#000000" },
+      "foreground": { "fit": "cover", "scale": 1.0 },
+      "overlay": { "type": "letterbox_bars", "barHeightPercent": 12, "color": "#000000" }
+    }
+  },
+  {
+    "id": "film_strip_35mm",
+    "name": "Cuộn phim nhựa 35mm",
+    "category": "Điện ảnh & Cổ điển",
+    "description": "Khung viền đen kèm các lỗ đục đặc trưng của cuộn phim máy ảnh cơ dọc hai bên mép.",
+    "config": {
+      "background": { "type": "solid", "color": "#111111" },
+      "foreground": { "fit": "contain", "scale": 0.82, "borderRadius": 4 },
+      "overlay": { "type": "film_sprockets", "side": "left_right", "holeColor": "#EAEAEA" }
+    }
+  },
+  {
+    "id": "split_2_vertical",
+    "name": "Chia đôi trên - dưới (2 ảnh)",
+    "category": "Ghép nhiều ảnh (Collage)",
+    "description": "Hiển thị đồng thời 2 ảnh xếp chồng theo chiều dọc (ảnh hiện tại + ảnh kế tiếp).",
+    "config": {
+      "layoutMode": "multi_image",
+      "slots": 2,
+      "direction": "vertical",
+      "gap": 8,
+      "background": { "type": "solid", "color": "#000000" },
+      "slotFit": "cover"
+    }
+  },
+  {
+    "id": "split_2_horizontal",
+    "name": "Chia đôi trái - phải (So sánh)",
+    "category": "Ghép nhiều ảnh (Collage)",
+    "description": "Chia đôi khung hình theo chiều dọc để đặt 2 ảnh cạnh nhau (hợp làm video Before/After).",
+    "config": {
+      "layoutMode": "multi_image",
+      "slots": 2,
+      "direction": "horizontal",
+      "gap": 8,
+      "background": { "type": "solid", "color": "#000000" },
+      "slotFit": "cover"
+    }
+  },
+  {
+    "id": "grid_3_moments",
+    "name": "Lưới 3 khoảnh khắc",
+    "category": "Ghép nhiều ảnh (Collage)",
+    "description": "1 ảnh lớn chiếm 60% phía trên và 2 ảnh nhỏ chia đôi 40% phía dưới.",
+    "config": {
+      "layoutMode": "multi_image",
+      "slots": 3,
+      "pattern": "1_top_2_bottom",
+      "gap": 8,
+      "background": { "type": "solid", "color": "#FFFFFF" },
+      "slotFit": "cover"
+    }
+  },
+  {
+    "id": "pip_mirror_blur",
+    "name": "Ảnh lồng ảnh (Nền nét tối)",
+    "category": "Cơ bản & Hiện đại",
+    "description": "Ảnh nền giữ nguyên độ nét nhưng làm tối 50%, ảnh chính đặt nổi bật chính giữa.",
+    "config": {
+      "background": { "type": "cover_image", "blurRadius": 0, "brightness": 0.45, "scale": 1.05 },
+      "foreground": { "fit": "contain", "scale": 0.84, "borderRadius": 16, "border": "1px solid rgba(255,255,255,0.3)" }
+    }
+  },
+  {
+    "id": "cover_art_mode",
+    "name": "💿 MV 1 Ảnh Bìa (Blurred Reactive BG)",
+    "category": "Cơ bản & Hiện đại",
+    "description": "Khóa cố định ảnh/video đầu tiên làm nền mờ sâu toàn màn hình, đặt ảnh bìa vuông sắc nét ở giữa.",
+    "config": {
+      "layoutMode": "cover_art",
+      "background": { "type": "blur_image", "blurRadius": 30, "brightness": 0.56, "scale": 1.25 },
+      "foreground": {
+        "fit": "square",
+        "scale": 0.65,
+        "borderRadius": 24,
+        "border": "2px solid rgba(255,255,255,0.28)",
+        "shadow": "0 18px 40px rgba(0,0,0,0.55)"
+      }
+    }
+  }
+]

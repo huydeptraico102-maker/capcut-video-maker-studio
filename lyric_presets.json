@@ -1,0 +1,222 @@
+{
+  "lyricAnimations": [
+    {
+      "id": "karaoke_word_highlight",
+      "name": "Karaoke tô màu từng chữ",
+      "description": "Hiển thị cả câu mờ, từng từ sáng rực lên theo đúng nhịp hát.",
+      "config": {
+        "type": "word_highlight",
+        "inactiveOpacity": 0.45,
+        "activeColor": "#FFD700",
+        "transitionMs": 120
+      }
+    },
+    {
+      "id": "beat_pop_bounce",
+      "name": "Nảy theo nhịp (Remix / Sôi động)",
+      "description": "Từng từ phóng to nhẹ (1.2x) rồi thu về chuẩn khi hát tới.",
+      "config": {
+        "type": "word_scale",
+        "peakScale": 1.22,
+        "easing": "easeOutBack",
+        "durationMs": 180
+      }
+    },
+    {
+      "id": "cinematic_fade_up",
+      "name": "Mờ dần & Trôi lên (Ballad)",
+      "description": "Cả câu hát hiện rõ dần kết hợp trượt nhẹ lên trên rồi tan biến.",
+      "config": {
+        "type": "line_fade_slide",
+        "offsetY": 16,
+        "fadeInMs": 300,
+        "fadeOutMs": 250
+      }
+    },
+    {
+      "id": "spotify_scroll_3lines",
+      "name": "Cuộn 3 dòng kiểu Spotify",
+      "description": "Hiển thị câu trước, câu đang hát (to, sáng) và câu kế tiếp.",
+      "config": {
+        "type": "multi_line_scroll",
+        "visibleLines": 3,
+        "activeScale": 1.12,
+        "inactiveOpacity": 0.35,
+        "inactiveBlurPx": 1.5
+      }
+    },
+    {
+      "id": "typewriter_lofi",
+      "name": "Gõ máy chữ (Lofi / Chill)",
+      "description": "Chữ xuất hiện lần lượt từng ký tự theo thời lượng câu hát.",
+      "config": {
+        "type": "char_reveal",
+        "showCursor": true,
+        "cursorChar": "|"
+      }
+    },
+    {
+      "id": "simple_static",
+      "name": "Phụ đề cơ bản (Cắt thẳng)",
+      "category": "Hiệu ứng cơ bản",
+      "description": "Hiển thị rõ ràng từng câu đúng mốc thời gian không hiệu ứng phụ.",
+      "config": {
+        "type": "static"
+      }
+    },
+    {
+      "id": "karaoke_sweep",
+      "name": "Karaoke Quét Màu (Kinetic Sweep)",
+      "category": "Kinetic Typography (Nâng cao)",
+      "description": "Quét dải màu mượt mà từ trái sang phải qua từng từ đúng nhịp hát (\\kf).",
+      "config": {
+        "type": "kinetic_sweep",
+        "activeColor": "#FFD700"
+      }
+    },
+    {
+      "id": "wave_stagger",
+      "name": "Sóng Lượn Từng Chữ (Wave Stagger)",
+      "category": "Kinetic Typography (Nâng cao)",
+      "description": "Từng ký tự và từ nảy sóng đàn hồi nối tiếp nhau theo nhịp.",
+      "config": {
+        "type": "kinetic_wave",
+        "amplitudePx": 10
+      }
+    },
+    {
+      "id": "gradient_flow",
+      "name": "Dải Màu Chuyển Sắc (Gradient Flow)",
+      "category": "Kinetic Typography (Nâng cao)",
+      "description": "Dải màu Neon chuyển sắc uyển chuyển chạy dọc theo câu hát.",
+      "config": {
+        "type": "kinetic_gradient",
+        "colors": ["#FF6B6B", "#FFD93D", "#6BCB77", "#4D96FF", "#C77DFF"]
+      }
+    },
+    {
+      "id": "cyber_glitch",
+      "name": "Cyber Glitch Chữ (Kinetic Glitch)",
+      "category": "Kinetic Typography (Nâng cao)",
+      "description": "Tách kênh RGB Cyan/Magenta kèm giật nhịp phong cách Cyberpunk.",
+      "config": {
+        "type": "kinetic_glitch",
+        "cyan": "#00FFFF",
+        "magenta": "#FF0055"
+      }
+    },
+    {
+      "id": "cinematic_expand",
+      "name": "Cinematic Giãn Chữ (Kinetic Expand)",
+      "category": "Kinetic Typography (Nâng cao)",
+      "description": "Chữ hiện rõ và giãn khoảng cách ký tự dần theo phong cách điện ảnh (\\fsp14).",
+      "config": {
+        "type": "kinetic_expand",
+        "maxTrackingPx": 14
+      }
+    }
+  ],
+  "lyricStyles": [
+    {
+      "id": "modern_clean",
+      "name": "Tối giản hiện đại",
+      "config": {
+        "fontFamily": "Inter, Montserrat, sans-serif",
+        "fontWeight": 700,
+        "fontSizePercent": 4.2,
+        "textColor": "#FFFFFF",
+        "textShadow": "0 4px 12px rgba(0,0,0,0.85)",
+        "backgroundBox": "none"
+      }
+    },
+    {
+      "id": "neon_night_glow",
+      "name": "Phát sáng Neon (Tiệc đêm)",
+      "config": {
+        "fontFamily": "Montserrat, sans-serif",
+        "fontWeight": 800,
+        "fontSizePercent": 4.5,
+        "textColor": "#FFFFFF",
+        "textShadow": "0 0 10px #00FFFF, 0 0 22px #0088FF, 0 2px 6px rgba(0,0,0,0.8)",
+        "backgroundBox": "none"
+      }
+    },
+    {
+      "id": "tiktok_bold_box",
+      "name": "Nền khung nổi bật (TikTok)",
+      "config": {
+        "fontFamily": "Inter, sans-serif",
+        "fontWeight": 700,
+        "fontSizePercent": 4.0,
+        "textColor": "#FFFFFF",
+        "backgroundBox": {
+          "enabled": true,
+          "color": "rgba(0, 0, 0, 0.65)",
+          "paddingX": 18,
+          "paddingY": 8,
+          "borderRadius": 12
+        }
+      }
+    },
+    {
+      "id": "cinema_yellow_sub",
+      "name": "Phụ đề điện ảnh (Vàng cổ điển)",
+      "config": {
+        "fontFamily": "Roboto, Arial, sans-serif",
+        "fontWeight": 600,
+        "fontSizePercent": 3.8,
+        "textColor": "#FDE047",
+        "strokeColor": "#000000",
+        "strokeWidthPx": 2,
+        "textShadow": "0 2px 4px rgba(0,0,0,0.9)",
+        "backgroundBox": "none"
+      }
+    },
+    {
+      "id": "aesthetic_handwriting",
+      "name": "Chữ viết tay nghệ thuật (Chill)",
+      "config": {
+        "fontFamily": "'Dancing Script', 'Playwrite', cursive",
+        "fontWeight": 600,
+        "fontSizePercent": 5.2,
+        "textColor": "#FFF8E7",
+        "textShadow": "0 3px 10px rgba(0,0,0,0.75)",
+        "backgroundBox": "none"
+      }
+    },
+    {
+      "id": "minimal_pastel_tag",
+      "name": "Thẻ trắng tinh tế (Vlog)",
+      "config": {
+        "fontFamily": "Inter, sans-serif",
+        "fontWeight": 600,
+        "fontSizePercent": 3.8,
+        "textColor": "#1F2937",
+        "backgroundBox": {
+          "enabled": true,
+          "color": "rgba(255, 255, 255, 0.88)",
+          "paddingX": 16,
+          "paddingY": 7,
+          "borderRadius": 20
+        }
+      }
+    }
+  ],
+  "lyricPositions": [
+    {
+      "id": "bottom_safe",
+      "name": "Phía dưới (Vùng an toàn TikTok)",
+      "yPercent": 76
+    },
+    {
+      "id": "center",
+      "name": "Chính giữa màn hình",
+      "yPercent": 50
+    },
+    {
+      "id": "top_safe",
+      "name": "Phía trên",
+      "yPercent": 18
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+# Secrets & environment
+.env
+.env.*
+*.env
+
+# Runtime user uploads, audio, outputs & caches
+data/
+outputs/
+lyrics_cache/
+*.mp4
+*.mp3
+*.wav
+*.m4a
+
+# Python / OS artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+*.tmp
+*.log
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

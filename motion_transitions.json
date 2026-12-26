@@ -1,0 +1,297 @@
+{
+  "kenBurnsMotions": [
+    {
+      "id": "none",
+      "name": "Đứng yên (Không chuyển động)",
+      "config": { "type": "none" }
+    },
+    {
+      "id": "auto_mix",
+      "name": "Ngẫu nhiên thông minh (Khuyên dùng)",
+      "description": "Tự động luân phiên phóng to, thu nhỏ và lia ngang giữa các ảnh.",
+      "config": {
+        "type": "sequence",
+        "pool": ["zoom_in_slow", "zoom_out_slow", "pan_left_to_right", "pan_right_to_left"]
+      }
+    },
+    {
+      "id": "zoom_in_slow",
+      "name": "Phóng to nhẹ (Zoom In)",
+      "config": {
+        "startScale": 1.0,
+        "endScale": 1.15,
+        "startX": 0,
+        "endX": 0,
+        "startY": 0,
+        "endY": 0,
+        "easing": "linear"
+      }
+    },
+    {
+      "id": "zoom_out_slow",
+      "name": "Thu nhỏ nhẹ (Zoom Out)",
+      "config": {
+        "startScale": 1.15,
+        "endScale": 1.0,
+        "startX": 0,
+        "endX": 0,
+        "startY": 0,
+        "endY": 0,
+        "easing": "linear"
+      }
+    },
+    {
+      "id": "pan_left_to_right",
+      "name": "Lia máy trái sang phải (Pan Right)",
+      "config": {
+        "startScale": 1.14,
+        "endScale": 1.14,
+        "startX": -0.05,
+        "endX": 0.05,
+        "startY": 0,
+        "endY": 0,
+        "easing": "easeInOutSine"
+      }
+    },
+    {
+      "id": "pan_right_to_left",
+      "name": "Lia máy phải sang trái (Pan Left)",
+      "config": {
+        "startScale": 1.14,
+        "endScale": 1.14,
+        "startX": 0.05,
+        "endX": -0.05,
+        "startY": 0,
+        "endY": 0,
+        "easing": "easeInOutSine"
+      }
+    },
+    {
+      "id": "pan_bottom_to_top",
+      "name": "Lia từ dưới lên trên (Tilt Up)",
+      "config": {
+        "startScale": 1.14,
+        "endScale": 1.14,
+        "startX": 0,
+        "endX": 0,
+        "startY": 0.05,
+        "endY": -0.05,
+        "easing": "easeInOutSine"
+      }
+    },
+    {
+      "id": "zoom_in_rotate",
+      "name": "Phóng to kết hợp nghiêng nhẹ",
+      "config": {
+        "startScale": 1.0,
+        "endScale": 1.16,
+        "startRotateDeg": 0,
+        "endRotateDeg": 2.5,
+        "easing": "easeOutQuad"
+      }
+    },
+    {
+      "id": "beat_bounce",
+      "name": "Nảy theo nhịp (Beat Bounce)",
+      "config": {
+        "type": "bounce",
+        "startScale": 1.04,
+        "endScale": 1.14,
+        "pulseAmp": 0.045,
+        "pulseHz": 2.0,
+        "startRotateDeg": -0.8,
+        "endRotateDeg": 0.8,
+        "easing": "linear"
+      }
+    },
+    {
+      "id": "tilt_3d",
+      "name": "Nghiêng 3D sống động (3D Tilt)",
+      "config": {
+        "type": "tilt_3d",
+        "startScale": 1.06,
+        "endScale": 1.22,
+        "startX": -0.04,
+        "endX": 0.04,
+        "startY": -0.02,
+        "endY": 0.02,
+        "startRotateDeg": -2.4,
+        "endRotateDeg": 2.4,
+        "swayAmp": 0.9,
+        "easing": "easeInOutSine"
+      }
+    }
+  ],
+  "transitions": [
+    {
+      "id": "cut_none",
+      "name": "Cắt thẳng (Không chuyển cảnh)",
+      "category": "Cơ bản",
+      "config": { "type": "cut", "durationSec": 0 }
+    },
+    {
+      "id": "cross_dissolve",
+      "name": "Hòa tan mờ dần (Crossfade)",
+      "category": "Cơ bản",
+      "config": { "type": "fade", "durationSec": 0.7, "easing": "easeInOutSine" }
+    },
+    {
+      "id": "auto_smooth",
+      "name": "Ngẫu nhiên mượt mà (Auto Mix)",
+      "category": "Thông minh",
+      "config": {
+        "type": "sequence",
+        "pool": ["cross_dissolve", "slide_left", "zoom_through_in", "push_up"]
+      }
+    },
+    {
+      "id": "slide_left",
+      "name": "Trượt sang trái (Slide Left)",
+      "category": "Trượt & Đẩy",
+      "config": { "type": "slide", "direction": "left", "durationSec": 0.5, "easing": "easeOutCubic" }
+    },
+    {
+      "id": "slide_right",
+      "name": "Trượt sang phải (Slide Right)",
+      "category": "Trượt & Đẩy",
+      "config": { "type": "slide", "direction": "right", "durationSec": 0.5, "easing": "easeOutCubic" }
+    },
+    {
+      "id": "push_up",
+      "name": "Đẩy từ dưới lên (Push Up)",
+      "category": "Trượt & Đẩy",
+      "config": { "type": "push", "direction": "up", "durationSec": 0.55, "easing": "easeInOutCubic" }
+    },
+    {
+      "id": "zoom_through_in",
+      "name": "Phóng xuyên cảnh (Zoom In)",
+      "category": "Năng động (TikTok)",
+      "config": {
+        "type": "zoom_transition",
+        "outgoingScale": 1.6,
+        "incomingStartScale": 0.6,
+        "durationSec": 0.5,
+        "easing": "easeInOutExpo"
+      }
+    },
+    {
+      "id": "zoom_through_out",
+      "name": "Thu lùi xuyên cảnh (Zoom Out)",
+      "category": "Năng động (TikTok)",
+      "config": {
+        "type": "zoom_transition",
+        "outgoingScale": 0.6,
+        "incomingStartScale": 1.6,
+        "durationSec": 0.5,
+        "easing": "easeInOutExpo"
+      }
+    },
+    {
+      "id": "flash_white",
+      "name": "Chớp sáng trắng (Flash)",
+      "category": "Ánh sáng & Điện ảnh",
+      "config": { "type": "flash_color", "color": "#FFFFFF", "durationSec": 0.45 }
+    },
+    {
+      "id": "dip_to_black",
+      "name": "Tối dần qua đen (Dip to Black)",
+      "category": "Ánh sáng & Điện ảnh",
+      "config": { "type": "flash_color", "color": "#000000", "durationSec": 0.7 }
+    },
+    {
+      "id": "blur_dissolve",
+      "name": "Chuyển cảnh làm mờ (Blur Cross)",
+      "category": "Ánh sáng & Điện ảnh",
+      "config": { "type": "blur_fade", "maxBlurPx": 25, "durationSec": 0.65 }
+    },
+    {
+      "id": "wipe_horizontal",
+      "name": "Quét màn ngang (Wipe)",
+      "category": "Trượt & Đẩy",
+      "config": { "type": "wipe", "direction": "left_to_right", "durationSec": 0.6, "easing": "easeInOutQuad" }
+    },
+    {
+      "id": "random_mix",
+      "name": "Ngẫu nhiên nâng cao (Xfade Mix)",
+      "category": "Thông minh",
+      "config": {
+        "type": "sequence",
+        "noRepeat": true,
+        "pool": [
+          "zoom_through_in",
+          "flash_white",
+          "xfade_smooth_left",
+          "xfade_smooth_right",
+          "xfade_smooth_up",
+          "xfade_horz_open",
+          "xfade_vert_open",
+          "xfade_pixelize",
+          "xfade_radial",
+          "xfade_circle_open",
+          "xfade_diag_tl",
+          "xfade_dissolve"
+        ]
+      }
+    },
+    {
+      "id": "xfade_smooth_left",
+      "name": "Trượt mượt sang trái (Smooth Left)",
+      "category": "Nâng cao (Xfade)",
+      "config": { "type": "smooth_slide", "direction": "left", "xfade": "smoothleft", "durationSec": 0.6, "easing": "easeInOutCubic" }
+    },
+    {
+      "id": "xfade_smooth_right",
+      "name": "Trượt mượt sang phải (Smooth Right)",
+      "category": "Nâng cao (Xfade)",
+      "config": { "type": "smooth_slide", "direction": "right", "xfade": "smoothright", "durationSec": 0.6, "easing": "easeInOutCubic" }
+    },
+    {
+      "id": "xfade_smooth_up",
+      "name": "Trượt mượt lên trên (Smooth Up)",
+      "category": "Nâng cao (Xfade)",
+      "config": { "type": "smooth_slide", "direction": "up", "xfade": "smoothup", "durationSec": 0.6, "easing": "easeInOutCubic" }
+    },
+    {
+      "id": "xfade_horz_open",
+      "name": "Mở rèm ngang từ giữa (Horz Open)",
+      "category": "Nâng cao (Xfade)",
+      "config": { "type": "curtain_open", "axis": "horizontal", "xfade": "horzopen", "durationSec": 0.6, "easing": "easeInOutCubic" }
+    },
+    {
+      "id": "xfade_vert_open",
+      "name": "Mở rèm dọc từ giữa (Vert Open)",
+      "category": "Nâng cao (Xfade)",
+      "config": { "type": "curtain_open", "axis": "vertical", "xfade": "vertopen", "durationSec": 0.6, "easing": "easeInOutCubic" }
+    },
+    {
+      "id": "xfade_pixelize",
+      "name": "Vỡ hạt điểm ảnh (Pixelize)",
+      "category": "Nâng cao (Xfade)",
+      "config": { "type": "pixelize", "xfade": "pixelize", "durationSec": 0.6, "easing": "easeInOutSine" }
+    },
+    {
+      "id": "xfade_radial",
+      "name": "Quét vòng tròn kim đồng hồ (Radial)",
+      "category": "Nâng cao (Xfade)",
+      "config": { "type": "radial", "xfade": "radial", "durationSec": 0.6, "easing": "easeInOutSine" }
+    },
+    {
+      "id": "xfade_circle_open",
+      "name": "Bung vòng tròn từ tâm (Circle Open)",
+      "category": "Nâng cao (Xfade)",
+      "config": { "type": "circle_open", "xfade": "circleopen", "durationSec": 0.6, "easing": "easeOutCubic" }
+    },
+    {
+      "id": "xfade_diag_tl",
+      "name": "Quét chéo góc trên-trái (Diag TL)",
+      "category": "Nâng cao (Xfade)",
+      "config": { "type": "diag_tl", "xfade": "diagtl", "durationSec": 0.6, "easing": "easeInOutQuad" }
+    },
+    {
+      "id": "xfade_dissolve",
+      "name": "Hòa tan hạt mịn (Dissolve)",
+      "category": "Nâng cao (Xfade)",
+      "config": { "type": "dissolve", "xfade": "dissolve", "durationSec": 0.6, "easing": "linear" }
+    }
+  ]
+}

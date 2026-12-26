@@ -1,0 +1,14 @@
+.env
+.env.*
+*.env
+data/
+outputs/
+lyrics_cache/
+__pycache__/
+*.py[cod]
+*.mp4
+*.tmp
+*.log
+.git/
+.DS_Store
+Thumbs.db
