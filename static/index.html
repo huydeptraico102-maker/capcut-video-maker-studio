@@ -1,0 +1,1453 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CapCut Studio — Tạo Video Từ Ảnh & Video</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Be+Vietnam+Pro:wght@600;800&family=Bungee&family=Caveat:wght@700&family=Chakra+Petch:wght@700&family=Cormorant+Garamond:ital,wght@0,700;1,700&family=Dancing+Script:wght@700&family=Mali:wght@700&family=Montserrat:wght@700;800&family=Pacifico&family=Philosopher:wght@700&family=Playfair+Display:ital,wght@0,700;1,700&display=swap" />
+  <link rel="stylesheet" href="/static/styles.css" />
+  <style>
+    #previewCanvas.vfx-active {
+      will-change: transform, filter;
+      transition: transform 35ms linear;
+    }
+    .vfx-flash-overlay {
+      position: absolute;
+      inset: 0;
+      background: #ffffff;
+      opacity: 0;
+      pointer-events: none;
+      mix-blend-mode: screen;
+      border-radius: inherit;
+    }
+  </style>
+</head>
+<body>
+  <svg class="vfx-svg-defs" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden;">
+    <defs>
+      <filter id="vfxRgbFilter" x="-6%" y="-6%" width="112%" height="112%">
+        <feOffset in="SourceGraphic" dx="0" dy="0" result="rOff" id="vfxRgbOffsetR" />
+        <feColorMatrix in="rOff" type="matrix" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="rChan" />
+        <feOffset in="SourceGraphic" dx="0" dy="0" result="bOff" id="vfxRgbOffsetB" />
+        <feColorMatrix in="bOff" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0" result="bChan" />
+        <feColorMatrix in="SourceGraphic" type="matrix" values="0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0" result="gChan" />
+        <feBlend in="rChan" in2="gChan" mode="screen" result="rg" />
+        <feBlend in="rg" in2="bChan" mode="screen" />
+      </filter>
+    </defs>
+  </svg>
+
+  <!-- TOP HEADER (46px) -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <div class="brand">
+        <div class="brand-badge">▶</div>
+        <h1>CapCut Studio</h1>
+      </div>
+      <div class="proj-btns">
+        <button id="btnSaveProject" class="btn btn-secondary btn-xs" type="button" title="Tải xuống file cấu hình dự án (.json)">💾 Lưu</button>
+        <button id="btnLoadProject" class="btn btn-secondary btn-xs" type="button" title="Mở và khôi phục dự án từ file .json">📂 Mở</button>
+        <input id="fileInputProject" type="file" accept=".json,application/json" hidden />
+      </div>
+      <span id="summaryPill" class="pill">0 media • 0.0s</span>
+    </div>
+
+    <div class="topbar-center">
+      <div class="header-auto-group">
+        <select id="smartAutoMoodSelect" title="Chọn cảm xúc / thể loại nhạc để Auto Phối">
+          <option value="auto" selected>🤖 Tự nhận diện BPM</option>
+          <option value="ballad_lofi">☕ Ballad / Lofi</option>
+          <option value="remix_energetic">⚡ Remix / Sôi động</option>
+          <option value="cinematic_mood">🎬 Điện ảnh / Mood</option>
+        </select>
+        <button id="btnAutoStyleCombo" class="btn btn-ai btn-xs smart-auto-btn" type="button" title="Tự động phân tích ảnh/video, BPM & Bass để phối toàn diện">✨ Auto Phối Toàn Diện</button>
+      </div>
+
+      <div class="header-ratio-fps">
+        <div id="headerRatioPills" class="ratio-pills" role="group" aria-label="Tỉ lệ khung hình">
+          <button type="button" class="ratio-pill active" data-ratio="9:16">9:16</button>
+          <button type="button" class="ratio-pill" data-ratio="16:9">16:9</button>
+          <button type="button" class="ratio-pill" data-ratio="1:1">1:1</button>
+        </div>
+        <select id="aspectRatioSelect" class="hidden"></select>
+        <select id="fpsSelect" class="header-fps-select" title="Độ mượt (FPS)">
+          <option value="24">24 FPS</option>
+          <option value="30" selected>30 FPS</option>
+          <option value="60">60 FPS</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="topbar-right">
+      <span id="encoderBadge" class="encoder-badge" title="Tự động nhận diện phần cứng GPU / CPU">⏳ GPU/CPU</span>
+      <button id="btnToggleAiConfig" class="btn btn-secondary btn-xs" type="button" title="Cấu hình API Key (.env)">⚙ Key AI</button>
+      <div class="header-render-group">
+        <button id="btnRender" class="btn btn-export btn-xs" type="button">🎬 Xuất Video MP4</button>
+        <button id="btnCancelRender" class="btn btn-danger btn-xs hidden" type="button">Hủy</button>
+        <div id="headerProgressWrap" class="header-progress-wrap hidden">
+          <div class="header-progress-track">
+            <div id="headerProgressFill" class="header-progress-fill" style="width: 0%"></div>
+          </div>
+          <span id="headerProgressPct" class="header-progress-pct">0%</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- POPUP MODAL: Key AI (.env) -->
+  <div id="aiConfigBox" class="ai-config-modal hidden" role="dialog" aria-label="Cấu hình Speech-to-Text API Key">
+    <div class="ai-modal-head">
+      <span class="ai-config-title">⚙ Cấu hình Speech-to-Text (.env)</span>
+      <div class="ai-modal-head-right">
+        <span id="aiKeyStatusBadge" class="filter-badge">Chưa có key</span>
+        <button id="btnCloseAiModal" class="icon-btn" type="button" title="Đóng">✕</button>
+      </div>
+    </div>
+    <div class="grid-2">
+      <div class="field-col">
+        <label for="aiProviderSelect">AI Engine</label>
+        <select id="aiProviderSelect">
+          <option value="auto">Tự động theo Key</option>
+          <option value="gemini">Gemini 4 Hydrogen (Bài hát)</option>
+          <option value="gemini_transcribe">Gemini 3.5 Transcribe (ASR)</option>
+          <option value="openai">OpenAI Whisper (whisper-1)</option>
+        </select>
+      </div>
+      <div class="field-col">
+        <label for="aiLanguageSelect">Ngôn ngữ</label>
+        <select id="aiLanguageSelect">
+          <option value="auto">Tự động (VN / EN)</option>
+          <option value="vi">Tiếng Việt</option>
+          <option value="en">Tiếng Anh</option>
+        </select>
+      </div>
+    </div>
+    <div class="ai-key-row">
+      <input id="aiApiKeyInput" type="password" placeholder="Dán GEMINI_API_KEY hoặc sk-... (OpenAI)" />
+      <button id="btnSaveAiKey" type="button" class="btn btn-primary btn-sm">Lưu .env</button>
+    </div>
+    <div class="layout-desc">Key được lưu vào <code>video-maker-app/.env</code> và tự động nạp ở các lần mở sau.</div>
+  </div>
+
+  <!-- MAIN 3-COLUMN STUDIO WORKSPACE -->
+  <main class="workspace">
+    <!-- LEFT COLUMN (280px): Media & Mẫu & Khung -->
+    <section class="panel panel-left">
+      <div class="left-tabs">
+        <button type="button" class="left-tab active" data-left-tab="media">🎞️ Media (<span id="slideCount">0</span>)</button>
+        <button type="button" class="left-tab" data-left-tab="templates">✨ Mẫu &amp; Khung</button>
+      </div>
+
+      <!-- LEFT TAB 1: MEDIA -->
+      <div class="left-tab-panel" data-left-panel="media">
+        <div class="left-media-toolbar">
+          <button id="btnImportWorkspace" class="btn btn-secondary btn-xs" type="button" title="Nạp media từ E:\video">📂 Nạp E:\video</button>
+          <div class="header-btns">
+            <button id="btnAddImages" class="btn btn-primary btn-xs" type="button">+ Thêm</button>
+            <button id="btnClearSlides" class="btn btn-ghost btn-xs" type="button">Xóa</button>
+          </div>
+          <input
+            id="fileInputImages"
+            type="file"
+            accept="image/jpeg,image/png,image/webp,image/bmp,video/mp4,video/quicktime,video/webm,.mp4,.mov,.webm,.mkv,.m4v"
+            multiple
+            hidden
+          />
+        </div>
+
+        <div id="dropZone" class="drop-zone" tabindex="0">
+          <div class="drop-icon">🎬</div>
+          <div>Kéo thả <strong>Ảnh / Video</strong> hoặc nhấn <strong>+ Thêm</strong></div>
+          <small>JPG, PNG, WebP, MP4, MOV • Kéo thẻ đổi thứ tự</small>
+        </div>
+
+        <div id="slideList" class="slide-list"></div>
+      </div>
+
+      <!-- LEFT TAB 2: MẪU & KHUNG (10 Presets + Khung Spotify/VHS/Retro) -->
+      <div class="left-tab-panel hidden" data-left-panel="templates">
+        <div class="left-templates-scroll">
+          <div class="group">
+            <div class="label-with-btn">
+              <label class="group-title">16 Style Presets</label>
+              <span id="activePresetBadge" class="preset-badge">Custom</span>
+            </div>
+            <div id="quickPresetsGrid" class="presets-grid"></div>
+            <div id="quickPresetDesc" class="layout-desc">Chọn nhanh 1 trong 16 phong cách trọn bộ hoặc tinh chỉnh ở cột phải.</div>
+          </div>
+
+          <div class="group">
+            <div class="label-with-btn">
+              <label for="themedFrameSelect" class="group-title">Khung Spotify / VHS / Retro</label>
+              <span id="activeThemedFrameBadge" class="filter-badge">Không khung</span>
+            </div>
+            <div id="themedFramesGrid" class="themed-frames-grid"></div>
+            <select id="themedFrameSelect"></select>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CENTER REGION: Top (~68%) Preview + Bottom (~32%) Parallel Audio Timeline -->
+    <section class="panel panel-center">
+      <!-- TOP ~68%: Preview & Controls -->
+      <div class="center-preview-zone">
+        <div class="center-subbar">
+          <div class="tabs">
+            <button id="tabPreview" class="tab active" type="button">Xem trước</button>
+            <button id="tabOutput" class="tab" type="button">Đã xuất (<span id="outputCount">0</span>)</button>
+          </div>
+          <div id="autoComboStatus" class="auto-combo-status hidden"></div>
+        </div>
+
+        <div id="viewPreview" class="stage-wrap">
+          <div class="canvas-stage">
+            <canvas id="previewCanvas" width="360" height="640"></canvas>
+            <canvas id="blendOverlayCanvas" class="blend-overlay-canvas hidden" width="360" height="640"></canvas>
+            <canvas id="vfxEdgeCanvas" class="vfx-edge-canvas hidden" width="360" height="640"></canvas>
+            <div id="vfxVignetteOverlay" class="vfx-vignette-overlay"></div>
+            <div id="vfxFlashOverlay" class="vfx-flash-overlay"></div>
+            <div id="lyricDomOverlay" class="lyric-dom-overlay hidden"></div>
+            <div id="previewTransformLayer" class="preview-transform-layer">
+              <div id="snapGuideV" class="snap-guide snap-guide-v hidden"></div>
+              <div id="snapGuideH" class="snap-guide snap-guide-h hidden"></div>
+              <div id="activeTransformBox" class="transform-box hidden" data-target="">
+                <span id="transformBoxBadge" class="tb-badge">Lyric</span>
+                <div class="tb-handle tl" data-handle="tl" title="Kéo thay đổi kích thước"></div>
+                <div class="tb-handle tr" data-handle="tr" title="Kéo thay đổi kích thước"></div>
+                <div class="tb-handle bl" data-handle="bl" title="Kéo thay đổi kích thước"></div>
+                <div class="tb-handle br" data-handle="br" title="Kéo thay đổi kích thước"></div>
+              </div>
+            </div>
+            <div id="previewEmpty" class="preview-empty">
+              Thêm ảnh hoặc video ở cột trái để xem trước hiệu ứng, bố cục &amp; chuyển cảnh
+            </div>
+          </div>
+
+          <!-- 4-Corner Interactive Toolbar + Transport Bar -->
+          <div class="preview-controls-strip">
+            <div class="preview-transform-bar">
+              <button id="btnToggleTransformMode" class="btn btn-secondary btn-xs" type="button" title="Bật/tắt khung kéo thả 4 góc trực tiếp trên Preview">✏️ Khung 4 góc</button>
+              <div id="transformTargetPills" class="transform-target-pills">
+                <button type="button" class="tb-target-chip" data-box="lyric">📝 Lyric</button>
+                <button type="button" class="tb-target-chip" data-box="visualizer">〰️ Sóng nhạc</button>
+                <button type="button" class="tb-target-chip" data-box="vinyl">💿 Đĩa than</button>
+                <button type="button" class="tb-target-chip" data-box="song_badge">🏷️ Nhãn</button>
+                <button id="btnResetTransformBoxes" type="button" class="btn btn-ghost btn-xs" title="Khôi phục vị trí & kích thước mặc định">↺ Mặc định</button>
+              </div>
+            </div>
+
+            <div class="player-bar">
+              <button id="btnPlayPause" class="btn btn-primary btn-icon" type="button" title="Phát / Tạm dừng">▶</button>
+              <input id="timelineScrubber" type="range" min="0" max="1000" value="0" step="1" />
+              <span id="timeDisplay" class="time-display">00:00.0 / 00:00.0</span>
+              <span id="activeSlideHint" class="active-hint">Sẵn sàng</span>
+              <a id="btnQuickDownloadMp4" class="btn btn-secondary btn-xs quick-dl-btn" href="#outputs" title="Tải MP4 đã xuất gần nhất">⬇ MP4</a>
+            </div>
+          </div>
+        </div>
+
+        <div id="viewOutput" class="output-wrap hidden">
+          <div id="activeVideoBox" class="video-box hidden">
+            <video id="outputVideoPlayer" controls playsinline></video>
+            <div class="video-actions">
+              <span id="activeVideoMeta" class="video-meta"></span>
+              <a id="btnDownloadActive" class="btn btn-primary btn-sm" href="#" download>⬇ Tải MP4</a>
+            </div>
+          </div>
+          <div id="outputEmpty" class="preview-empty static-empty">
+            Chưa có video nào được xuất. Nhấn <strong>🎬 Xuất Video MP4</strong> để tạo!
+          </div>
+          <div class="outputs-header">
+            <h3>Lịch sử video đã xuất</h3>
+          </div>
+          <div id="outputList" class="output-list"></div>
+        </div>
+      </div>
+
+      <!-- BOTTOM ~32%: Horizontal Audio Timeline (Audio 1 & Audio 2 parallel lanes) -->
+      <div id="audioTimelineDock" class="center-timeline-dock">
+        <div class="timeline-dock-header">
+          <div class="tl-head-left">
+            <span class="tl-dock-title">🎚️ Timeline Âm thanh</span>
+            <label class="checkbox-box compact-check auto-sync-toggle" title="Tự động khớp thời lượng video bằng đoạn nhạc đã chọn">
+              <input id="autoSyncDurationCheck" type="checkbox" checked />
+              <span>🔄 Khớp thời lượng theo nhạc</span>
+            </label>
+            <label class="checkbox-box compact-check">
+              <input id="audioFadeCheck" type="checkbox" checked />
+              <span>Fade 1.5s</span>
+            </label>
+            <label class="checkbox-box compact-check">
+              <input id="autoTranscribeAudioCheck" type="checkbox" checked />
+              <span>Auto Lyric AI</span>
+            </label>
+          </div>
+          <div class="tl-head-right">
+            <label for="videoVolumeRange" class="tl-vol-lbl">🎬 Âm video gốc</label>
+            <input id="videoVolumeRange" type="range" min="0" max="150" step="5" value="100" />
+            <span id="videoVolumeValue" class="intensity-val">100%</span>
+          </div>
+        </div>
+
+        <div id="multiTrackTimeline" class="multi-track-timeline">
+          <div class="mt-row">
+            <span class="mt-label" title="Media (Ảnh/Video)">Media</span>
+            <div id="trackSlidesRow" class="mt-track mt-slides"></div>
+          </div>
+          <div class="mt-row">
+            <span class="mt-label">Lyric</span>
+            <div id="trackLyricsRow" class="mt-track mt-lyrics"></div>
+          </div>
+          <div class="mt-row">
+            <span class="mt-label">Nhịp</span>
+            <div id="trackAudioRow" class="mt-track mt-audio"></div>
+          </div>
+        </div>
+
+        <div class="audio-lanes-wrap">
+          <!-- AUDIO 1 HORIZONTAL LANE -->
+          <div id="audio1Card" class="audio-lane-card is-lyric-source">
+            <div class="audio-lane-meta">
+              <div class="audio-card-head">
+                <span class="lane-title">🎤 Audio 1</span>
+                <label class="lyric-source-radio" title="Dùng Audio 1 để nhận diện và khớp Lyric">
+                  <input id="lyricSourceAudio1" type="radio" name="lyricSource" value="audio1" checked />
+                  <span>Lyric</span>
+                </label>
+                <button id="btnAddAudio" type="button" class="btn btn-secondary btn-xs">🎵 Chọn</button>
+                <span id="audioName" class="audio-name">Chưa có nhạc</span>
+                <button id="btnClearAudio" type="button" class="btn btn-ghost btn-xs hidden">✕</button>
+              </div>
+              <div class="audio-url-row">
+                <input id="audioUrlInput" type="url" placeholder="Link nhạc / video Audio 1..." />
+                <button id="btnExtractAudioUrl" type="button" class="btn btn-secondary btn-xs">🔗 Lấy</button>
+              </div>
+              <div class="track-vol-row">
+                <label for="audioVolumeRange">🔊</label>
+                <input id="audioVolumeRange" type="range" min="0" max="150" step="5" value="100" />
+                <span id="audioVolumeValue" class="intensity-val">100%</span>
+                <button id="btnMuteAudio1" type="button" class="btn btn-secondary btn-xs btn-mute-track" title="Tắt/Bật tiếng Audio 1">🔊</button>
+              </div>
+              <div id="audioUrlStatus" class="ai-status-bar hidden"></div>
+              <audio id="audioPreviewPlayer" class="audio-player hidden" controls></audio>
+              <input id="fileInputAudio" type="file" accept="audio/*,video/*" hidden />
+            </div>
+
+            <div class="audio-lane-wave">
+              <div id="audioTrimmerBox" class="audio-trimmer-box hidden">
+                <div class="lane-wave-stack">
+                  <div id="waveformTrack" class="waveform-track" title="Kéo 2 mép trái/phải để cắt, hoặc kéo giữa để trượt đoạn nhạc">
+                    <canvas id="audioWaveformCanvas" class="waveform-canvas"></canvas>
+                    <div id="trimWindow" class="trim-window">
+                      <div class="trim-handle-edge start" data-edge="start" title="Kéo chỉnh điểm bắt đầu"></div>
+                      <span class="trim-grip">⋮ <span id="trimDurationChip">00:00</span> ⋮</span>
+                      <div class="trim-handle-edge end" data-edge="end" title="Kéo chỉnh điểm kết thúc"></div>
+                    </div>
+                    <div id="trimPlayhead" class="trim-playhead hidden"></div>
+                  </div>
+                  <div class="dual-range-wrap" title="Thanh kéo 2 đầu: Trái (Bắt đầu) ↔ Phải (Kết thúc)">
+                    <div class="dual-range-track"></div>
+                    <div id="audioDualRangeFill" class="dual-range-fill"></div>
+                    <input id="audioStartRange" type="range" min="0" max="0" step="0.05" value="0" class="dual-range-input dual-range-start" />
+                    <input id="audioEndRange" type="range" min="0" max="0" step="0.05" value="0" class="dual-range-input dual-range-end" />
+                  </div>
+                </div>
+                <div class="trim-inline-bar">
+                  <div class="trim-inline-group">
+                    <span>Đầu:</span>
+                    <strong id="trimStartDisplay">00:00</strong>
+                    <input id="audioStartSecInput" type="number" min="0" step="0.01" value="0" class="trim-num-input" title="Giây bắt đầu" />
+                    <input id="audioStartMmSsInput" type="text" class="trim-mmss-input" value="00:00.000" placeholder="mm:ss.ms" title="mm:ss.ms" />
+                  </div>
+                  <div class="trim-inline-group">
+                    <span>Cuối:</span>
+                    <strong id="trimEndDisplay">00:30</strong>
+                    <input id="audioEndSecInput" type="number" min="0.2" step="0.01" value="30" class="trim-num-input" title="Giây kết thúc" />
+                    <input id="audioEndMmSsInput" type="text" class="trim-mmss-input" value="00:30.000" placeholder="mm:ss.ms" title="mm:ss.ms" />
+                  </div>
+                  <div class="trim-inline-summary">
+                    <span>Đoạn: <strong id="trimDurationDisplay">30.0s</strong> / <em id="selectedAudioDurText">30.0s</em></span>
+                    <span class="hidden" id="selectedAudioDurBanner">30.0s</span>
+                  </div>
+                  <div class="trim-inline-actions">
+                    <button id="btnPlayAudioSelection" type="button" class="btn btn-primary btn-xs">▶ Nghe</button>
+                    <label class="checkbox-box compact-check trim-loop-check">
+                      <input id="audioLoopSelectionCheck" type="checkbox" />
+                      <span>Lặp</span>
+                    </label>
+                  </div>
+                </div>
+              </div>
+              <div class="audio-lane-placeholder">Chọn file hoặc dán link nhạc cho <strong>Audio 1</strong> (Nhạc chính / Vocal)</div>
+            </div>
+          </div>
+
+          <!-- AUDIO 2 HORIZONTAL LANE -->
+          <div id="audio2Card" class="audio-lane-card">
+            <div class="audio-lane-meta">
+              <div class="audio-card-head">
+                <span class="lane-title">🎶 Audio 2</span>
+                <label class="lyric-source-radio" title="Dùng Audio 2 để nhận diện và khớp Lyric">
+                  <input id="lyricSourceAudio2" type="radio" name="lyricSource" value="audio2" />
+                  <span>Lyric</span>
+                </label>
+                <button id="btnAddAudio2" type="button" class="btn btn-secondary btn-xs">🎵 Chọn</button>
+                <span id="audio2Name" class="audio-name">Chưa có beat</span>
+                <button id="btnClearAudio2" type="button" class="btn btn-ghost btn-xs hidden">✕</button>
+              </div>
+              <div class="audio-url-row">
+                <input id="audio2UrlInput" type="url" placeholder="Link nhạc / beat Audio 2..." />
+                <button id="btnExtractAudio2Url" type="button" class="btn btn-secondary btn-xs">🔗 Lấy</button>
+              </div>
+              <div class="track-vol-row">
+                <label for="audio2VolumeRange">🔊</label>
+                <input id="audio2VolumeRange" type="range" min="0" max="150" step="5" value="50" />
+                <span id="audio2VolumeValue" class="intensity-val">50%</span>
+                <button id="btnMuteAudio2" type="button" class="btn btn-secondary btn-xs btn-mute-track" title="Tắt/Bật tiếng Audio 2">🔊</button>
+              </div>
+              <div id="audio2UrlStatus" class="ai-status-bar hidden"></div>
+              <audio id="audio2PreviewPlayer" class="audio-player hidden" controls></audio>
+              <input id="fileInputAudio2" type="file" accept="audio/*,video/*" hidden />
+            </div>
+
+            <div class="audio-lane-wave">
+              <div id="audio2TrimmerBox" class="audio-trimmer-box hidden">
+                <div class="lane-wave-stack">
+                  <div id="waveformTrack2" class="waveform-track" title="Kéo 2 mép trái/phải để cắt, hoặc kéo giữa để trượt đoạn nhạc">
+                    <canvas id="audio2WaveformCanvas" class="waveform-canvas"></canvas>
+                    <div id="trimWindow2" class="trim-window">
+                      <div class="trim-handle-edge start" data-edge="start" title="Kéo chỉnh điểm bắt đầu"></div>
+                      <span class="trim-grip">⋮ <span id="trimDurationChip2">00:00</span> ⋮</span>
+                      <div class="trim-handle-edge end" data-edge="end" title="Kéo chỉnh điểm kết thúc"></div>
+                    </div>
+                    <div id="trimPlayhead2" class="trim-playhead hidden"></div>
+                  </div>
+                  <div class="dual-range-wrap" title="Thanh kéo 2 đầu: Trái (Bắt đầu) ↔ Phải (Kết thúc)">
+                    <div class="dual-range-track"></div>
+                    <div id="audio2DualRangeFill" class="dual-range-fill is-audio2"></div>
+                    <input id="audio2StartRange" type="range" min="0" max="0" step="0.05" value="0" class="dual-range-input dual-range-start" />
+                    <input id="audio2EndRange" type="range" min="0" max="0" step="0.05" value="0" class="dual-range-input dual-range-end" />
+                  </div>
+                </div>
+                <div class="trim-inline-bar">
+                  <div class="trim-inline-group">
+                    <span>Đầu:</span>
+                    <strong id="trimStartDisplay2">00:00</strong>
+                    <input id="audio2StartSecInput" type="number" min="0" step="0.01" value="0" class="trim-num-input" title="Giây bắt đầu" />
+                    <input id="audio2StartMmSsInput" type="text" class="trim-mmss-input" value="00:00.000" placeholder="mm:ss.ms" title="mm:ss.ms" />
+                  </div>
+                  <div class="trim-inline-group">
+                    <span>Cuối:</span>
+                    <strong id="trimEndDisplay2">00:30</strong>
+                    <input id="audio2EndSecInput" type="number" min="0.2" step="0.01" value="30" class="trim-num-input" title="Giây kết thúc" />
+                    <input id="audio2EndMmSsInput" type="text" class="trim-mmss-input" value="00:30.000" placeholder="mm:ss.ms" title="mm:ss.ms" />
+                  </div>
+                  <div class="trim-inline-summary">
+                    <span>Đoạn: <strong id="trimDurationDisplay2">30.0s</strong> / <em id="selectedAudio2DurText">30.0s</em></span>
+                    <span class="hidden" id="selectedAudio2DurBanner">30.0s</span>
+                  </div>
+                  <div class="trim-inline-actions">
+                    <button id="btnPlayAudio2Selection" type="button" class="btn btn-primary btn-xs">▶ Nghe</button>
+                    <label class="checkbox-box compact-check trim-loop-check">
+                      <input id="audio2LoopSelectionCheck" type="checkbox" />
+                      <span>Lặp</span>
+                    </label>
+                  </div>
+                </div>
+              </div>
+              <div class="audio-lane-placeholder">Chọn file hoặc dán link beat / nhạc nền cho <strong>Audio 2</strong></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT COLUMN (330px): 4 Compact Tabs + Sticky Export Footer -->
+    <section class="panel panel-right">
+      <div id="settingsTabs" class="settings-tabs">
+        <button type="button" class="settings-tab active" data-tab="frame">🎨 Bố cục &amp; Màu</button>
+        <button type="button" class="settings-tab" data-tab="rhythm">⚡ Nhịp &amp; VFX</button>
+        <button type="button" class="settings-tab" data-tab="lyric">📝 Lyric &amp; Chữ</button>
+        <button type="button" class="settings-tab" data-tab="visualizer">🎧 Sóng nhạc &amp; Nhãn</button>
+      </div>
+
+      <div class="settings-scroll">
+        <!-- TAB 1: Bố cục & Màu -->
+        <div class="settings-tab-panel" data-tab-panel="frame">
+          <div class="group">
+            <div class="field-col filter-box">
+              <div class="label-with-btn">
+                <label for="layoutModeSelect">Bố cục (13 kiểu)</label>
+                <span id="activeLayoutBadge" class="filter-badge">Nền mờ bo góc</span>
+              </div>
+              <div id="layoutCategoryTabs" class="filter-cat-tabs hidden"></div>
+              <div id="layoutCardsGrid" class="layout-grid"></div>
+              <select id="layoutModeSelect" class="hidden"></select>
+              <div id="layoutDesc" class="layout-desc"></div>
+            </div>
+
+            <div class="field-col filter-box">
+              <div class="filter-inline-head">
+                <label for="colorFilterSelect">🎨 Bộ lọc màu</label>
+                <div class="inline-intensity">
+                  <span class="inline-int-lbl">Cường độ</span>
+                  <input id="filterIntensityRange" type="range" min="0" max="100" step="1" value="100" />
+                  <span id="filterIntensityValue" class="intensity-val">100%</span>
+                </div>
+              </div>
+              <span id="activeFilterBadge" class="filter-badge hidden">Tự nhiên (Gốc)</span>
+              <div id="filterCategoryTabs" class="filter-cat-tabs hidden"></div>
+              <div id="colorFilterPills" class="filter-pills hidden"></div>
+              <select id="colorFilterSelect"></select>
+            </div>
+
+            <div class="field-col filter-box">
+              <div class="filter-inline-head">
+                <label for="blendOverlaySelect">✨ Lớp phủ ánh sáng &amp; Phim</label>
+                <div class="inline-intensity">
+                  <span class="inline-int-lbl">Cường độ</span>
+                  <input id="blendOverlayOpacityRange" type="range" min="0" max="100" step="1" value="65" />
+                  <span id="blendOverlayOpacityValue" class="intensity-val">65%</span>
+                </div>
+              </div>
+              <span id="activeBlendOverlayBadge" class="filter-badge hidden">Không có</span>
+              <select id="blendOverlaySelect"></select>
+            </div>
+
+            <div class="field-col filter-box">
+              <div class="label-with-btn">
+                <label for="particlesSelect">✨ Hạt hiệu ứng (Particles)</label>
+                <span id="activeParticleBadge" class="filter-badge hidden">Không có</span>
+              </div>
+              <div id="particleCategoryTabs" class="filter-cat-tabs hidden"></div>
+              <div id="particlePills" class="filter-pills hidden"></div>
+              <select id="particlesSelect"></select>
+            </div>
+
+            <div class="field-col filter-box">
+              <label for="introOutroSelect">Hiệu ứng Đầu / Cuối (Intro &amp; Outro)</label>
+              <select id="introOutroSelect"></select>
+              <div id="introOutroDesc" class="layout-desc"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 2: Nhịp & VFX -->
+        <div class="settings-tab-panel hidden" data-tab-panel="rhythm">
+          <div class="group">
+            <label class="group-title">Thời lượng &amp; Chế độ Mix</label>
+            <div class="segmented" id="timingModeToggle">
+              <button type="button" class="seg-btn active" data-mode="auto">Chia đều thời gian</button>
+              <button type="button" class="seg-btn" data-mode="per_slide">✋ Mix thủ công</button>
+            </div>
+
+            <div id="autoDurationBox" class="field-row">
+              <label for="totalDurationInput">Tổng thời lượng (giây)</label>
+              <input id="totalDurationInput" type="number" min="0.5" max="600" step="0.1" value="30" />
+            </div>
+            <div id="autoSyncDurationBadge" class="auto-sync-badge hidden" title="Đang khớp theo Timeline Âm thanh bên dưới">
+              🔄 Khớp theo đoạn nhạc: <strong id="autoSyncBadgeVal">30.0s</strong>
+            </div>
+            <div id="durationPresets" class="chip-row">
+              <button type="button" class="chip" data-sec="15">15s</button>
+              <button type="button" class="chip" data-sec="30">30s</button>
+              <button type="button" class="chip" data-sec="42.5">42.5s</button>
+              <button type="button" class="chip" data-sec="45">45s</button>
+              <button type="button" class="chip" data-sec="60">60s</button>
+            </div>
+
+            <div class="auto-mix-box">
+              <div class="label-with-btn">
+                <span class="ai-config-title">🎵 Auto Mix theo BPM &amp; Tap nhịp</span>
+                <span id="beatBpmBadge" class="filter-badge hidden">120 BPM</span>
+              </div>
+              <div class="ai-key-row">
+                <select id="beatDensitySelect" title="Kiểu bắt nhịp nhạc">
+                  <option value="chill">Nhịp Chill (Mượt)</option>
+                  <option value="normal" selected>Nhịp Vừa (Theo phách)</option>
+                  <option value="energetic">Nhịp Sôi động (Giật)</option>
+                </select>
+                <button id="btnAutoMixMusic" type="button" class="btn btn-ai btn-sm">⚡ Auto Mix</button>
+              </div>
+              <label class="checkbox-box compact-check">
+                <input id="autoMixEffectsCheck" type="checkbox" checked />
+                <span>Tự phối hiệu ứng &amp; chuyển cảnh khớp nhịp</span>
+              </label>
+              <button id="btnTapMixSlides" type="button" class="btn btn-secondary btn-sm btn-full">🥁 Tap nhịp (N)</button>
+              <div id="tapMixSlidesBox" class="tap-sync-box hidden">
+                <div id="tapMixSlidesHint" class="tap-sync-hint">Đang phát nhạc... Bấm nút dưới (hoặc phím N) để chốt media kế tiếp!</div>
+                <button id="btnStampSlideBeat" type="button" class="btn btn-primary btn-sm">👉 Đổi media kế tiếp (N)</button>
+              </div>
+              <div id="autoMixStatus" class="ai-status-bar hidden"></div>
+
+              <div class="pro-vfx-box">
+                <div class="pro-vfx-title-wrap">
+                  <label for="proVfxSelect" class="ai-config-title">🔥 Pro VFX theo nhịp Bass</label>
+                  <span id="proVfxBeatDot" class="pro-vfx-beat-dot" title="Đèn nháy theo nhịp Bass"></span>
+                  <span id="proVfxBadge" class="filter-badge hidden">Tắt</span>
+                </div>
+                <select id="proVfxSelect">
+                  <option value="none">Không bật (Tắt)</option>
+                  <option value="bass_zoom">Bass Zoom (Phóng to đập theo Bass)</option>
+                  <option value="heartbeat_pulse">Double-Pulse (Nhịp tim đập đôi)</option>
+                  <option value="bass_swing">Bass Swing (Nghiêng lắc nhẹ ±1.8°)</option>
+                  <option value="bass_glow">Bass Glow (Bừng sáng ấm áp)</option>
+                  <option value="dolly_punch">Dolly Punch (Đẩy máy điện ảnh)</option>
+                  <option value="chromatic_edge">Chromatic Edge (Tách viền quang học)</option>
+                  <option value="vignette_pump">Vignette Pump (Co giãn viền tối)</option>
+                  <option value="rgb_glitch">RGB Glitch (Tách kênh màu RGB)</option>
+                  <option value="camera_shake">Camera Shake (Rung máy cực căng)</option>
+                  <option value="flash_strobe">Flash Strobe (Chớp sáng Club)</option>
+                  <option value="bass_combo">Pro Combo (Zoom + RGB + Flash)</option>
+                </select>
+                <div id="proVfxIntensityWrap" class="intensity-row hidden">
+                  <label for="proVfxIntensityRange">Cường độ VFX</label>
+                  <input id="proVfxIntensityRange" type="range" min="0" max="150" step="5" value="80" />
+                  <span id="proVfxIntensityValue" class="intensity-val">80%</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="group">
+            <label class="group-title">Chuyển động &amp; Chuyển cảnh</label>
+            <div class="field-col">
+              <div class="label-with-btn">
+                <label for="defaultPhotoEffect">Hiệu ứng chuyển động</label>
+                <button id="btnApplyPhotoEffectAll" type="button" class="link-btn">Áp dụng tất cả</button>
+              </div>
+              <select id="defaultPhotoEffect"></select>
+            </div>
+
+            <div class="field-col">
+              <div class="label-with-btn">
+                <label for="defaultTransition">Hiệu ứng chuyển cảnh</label>
+                <button id="btnApplyTransitionAll" type="button" class="link-btn">Áp dụng tất cả</button>
+              </div>
+              <select id="defaultTransition"></select>
+            </div>
+
+            <div class="intensity-row">
+              <label for="transitionDurationInput">Thời gian chuyển</label>
+              <input id="transitionDurationInput" type="range" min="0.2" max="1.5" step="0.05" value="0.6" />
+              <span id="transitionDurationValue" class="intensity-val">0.60s</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 3: Lyric & Chữ -->
+        <div class="settings-tab-panel hidden" data-tab-panel="lyric">
+          <div class="group">
+            <div class="label-with-btn">
+              <label class="group-title">Lyric chạy theo nhạc</label>
+              <button id="btnUploadLyrics" type="button" class="link-btn">+ Nạp .LRC / .SRT</button>
+            </div>
+            <label class="checkbox-box">
+              <input id="lyricsEnabledCheck" type="checkbox" />
+              <span>Hiển thị Lyric trên video</span>
+            </label>
+
+            <div class="ai-lyric-bar">
+              <button id="btnAiTranscribe" type="button" class="btn btn-ai btn-sm">✨ Tự tạo Lyric AI</button>
+              <button id="btnForceReTranscribe" type="button" class="btn btn-secondary btn-sm" title="Ghi đè file .lrc và nhận diện lại từ đầu">🔄 Tạo lại</button>
+            </div>
+            <label class="checkbox-box compact-check">
+              <input id="transcribeSelectionOnlyCheck" type="checkbox" checked />
+              <span>Lọc &amp; khớp lời theo đoạn nhạc đã cắt (00:00)</span>
+            </label>
+            <div id="aiLyricStatus" class="ai-status-bar hidden"></div>
+
+            <input id="fileInputLyrics" type="file" accept=".lrc,.srt,.txt,text/plain" hidden />
+
+            <div class="lyric-editor-box">
+              <div id="lyricEditorTabs" class="lyric-subtabs" role="tablist">
+                <button type="button" class="lyric-subtab active" data-lyric-tab="cues">📋 Sửa từng câu</button>
+                <button type="button" class="lyric-subtab" data-lyric-tab="raw">📝 Văn bản .LRC</button>
+              </div>
+
+              <div class="lyric-subpanel" data-lyric-panel="cues">
+                <div id="quickLyricEditorWrap" class="quick-lyric-wrap">
+                  <div class="label-with-btn">
+                    <label>Mốc thời gian (Bắt đầu - Kết thúc)</label>
+                    <button id="btnAddLyricCue" type="button" class="link-btn">+ Thêm câu</button>
+                  </div>
+                  <div id="quickLyricEmpty" class="quick-lyric-empty">Chưa có câu lời nào. Bấm <strong>✨ Tự tạo Lyric AI</strong>, <strong>+ Thêm câu</strong> hoặc sang tab <strong>📝 Văn bản .LRC</strong> để dán lời.</div>
+                  <div id="quickLyricEditorList" class="quick-lyric-list hidden"></div>
+                </div>
+              </div>
+
+              <div class="lyric-subpanel hidden" data-lyric-panel="raw">
+                <textarea id="lyricsTextInput" class="lyric-textarea" rows="6" placeholder="Dán file .LRC ([00:05.00] Câu hát...) hoặc nhập mỗi câu một dòng..."></textarea>
+              </div>
+
+              <div class="lyric-tools">
+                <button id="btnAutoDistributeLyrics" type="button" class="btn btn-secondary btn-sm">⏱ Chia đều</button>
+                <button id="btnToggleTapSync" type="button" class="btn btn-secondary btn-sm">🎙 Tap Sync (Space)</button>
+              </div>
+
+              <div id="tapSyncBox" class="tap-sync-box hidden">
+                <div id="tapSyncHint" class="tap-sync-hint">Đang chạy nhạc... Bấm nút dưới (hoặc phím Space) đúng nhịp từng câu!</div>
+                <button id="btnTapStamp" type="button" class="btn btn-primary btn-sm">👇 Đánh dấu dòng kế tiếp (Space)</button>
+              </div>
+            </div>
+
+            <div class="field-col">
+              <label>Chế độ hiển thị Lyric</label>
+              <div id="lyricDisplayModeToggle" class="segmented">
+                <button type="button" class="seg-btn active" data-display="single">1 câu đơn</button>
+                <button type="button" class="seg-btn" data-display="multi_line">📜 Nhiều dòng (Apple)</button>
+              </div>
+            </div>
+
+            <div class="field-col">
+              <label for="lyricAnimationSelect">Hiệu ứng chạy chữ</label>
+              <select id="lyricAnimationSelect"></select>
+              <div id="lyricAnimDesc" class="layout-desc"></div>
+            </div>
+
+            <div class="grid-2">
+              <div class="field-col">
+                <label for="textStylePresetSelect">Bề mặt chữ</label>
+                <select id="textStylePresetSelect"></select>
+              </div>
+              <div class="field-col">
+                <label for="lyricStyleSelect">Mẫu chữ</label>
+                <select id="lyricStyleSelect"></select>
+              </div>
+            </div>
+
+            <div class="grid-2">
+              <div class="field-col">
+                <label for="lyricSizeSelect">Cỡ chữ</label>
+                <select id="lyricSizeSelect"></select>
+              </div>
+              <div class="field-col">
+                <label for="lyricOffsetInput">Độ lệch (giây)</label>
+                <input id="lyricOffsetInput" type="number" min="-30" max="30" step="0.2" value="0" />
+              </div>
+            </div>
+
+            <div class="lyric-custom-box">
+              <div class="label-with-btn">
+                <span class="ai-config-title">🎨 Font &amp; Màu chữ</span>
+                <button id="btnResetLyricCustom" type="button" class="link-btn">↺ Mặc định</button>
+              </div>
+              <div class="grid-2">
+                <div class="field-col">
+                  <label for="lyricFontSelect">Font chữ (12 Font Việt)</label>
+                  <select id="lyricFontSelect">
+                    <option value="">Theo mẫu chữ</option>
+                    <optgroup label="✍️ Viết Tay &amp; Lãng Mạn">
+                      <option value="'Dancing Script', cursive" style="font-family: 'Dancing Script', sans-serif; font-size: 15px;">Dancing Script</option>
+                      <option value="'Pacifico', cursive" style="font-family: 'Pacifico', sans-serif; font-size: 15px;">Pacifico</option>
+                      <option value="'Caveat', cursive" style="font-family: 'Caveat', sans-serif; font-size: 15px;">Caveat</option>
+                      <option value="'Mali', cursive" style="font-family: 'Mali', sans-serif; font-size: 15px;">Mali</option>
+                    </optgroup>
+                    <optgroup label="🎬 Điện Ảnh &amp; Nghệ Thuật">
+                      <option value="'Playfair Display', serif" style="font-family: 'Playfair Display', sans-serif; font-size: 15px;">Playfair Display</option>
+                      <option value="'Cormorant Garamond', serif" style="font-family: 'Cormorant Garamond', sans-serif; font-size: 15px;">Cormorant Garamond</option>
+                      <option value="'Philosopher', sans-serif" style="font-family: 'Philosopher', sans-serif; font-size: 15px;">Philosopher</option>
+                    </optgroup>
+                    <optgroup label="⚡ Mạnh Mẽ &amp; Hiện Đại">
+                      <option value="'Be Vietnam Pro', sans-serif" style="font-family: 'Be Vietnam Pro', sans-serif; font-size: 15px;">Be Vietnam Pro</option>
+                      <option value="'Montserrat', sans-serif" style="font-family: 'Montserrat', sans-serif; font-size: 15px;">Montserrat</option>
+                      <option value="'Anton', sans-serif" style="font-family: 'Anton', sans-serif; font-size: 15px;">Anton</option>
+                      <option value="'Bungee', sans-serif" style="font-family: 'Bungee', sans-serif; font-size: 15px;">Bungee</option>
+                      <option value="'Chakra Petch', sans-serif" style="font-family: 'Chakra Petch', sans-serif; font-size: 15px;">Chakra Petch</option>
+                    </optgroup>
+                  </select>
+                </div>
+                <div class="field-col">
+                  <label for="lyricFontScaleRange">Tỉ lệ cỡ (<span id="lyricFontScaleVal">100%</span>)</label>
+                  <input id="lyricFontScaleRange" type="range" min="60" max="180" step="5" value="100" />
+                  <label class="stroke-toggle" title="Bật/tắt chữ in nghiêng">
+                    <input id="lyricFontItalicCheck" type="checkbox" />
+                    <span>In nghiêng</span>
+                  </label>
+                </div>
+              </div>
+              <div class="grid-2">
+                <div class="field-col">
+                  <label for="lyricTextColorInput">Màu chữ</label>
+                  <div class="color-picker-row">
+                    <input id="lyricTextColorInput" type="color" value="#FFFFFF" />
+                    <span id="lyricTextColorHex" class="color-hex">Mặc định</span>
+                  </div>
+                </div>
+                <div class="field-col">
+                  <label for="lyricStrokeColorInput">Màu viền</label>
+                  <div class="color-picker-row">
+                    <input id="lyricStrokeColorInput" type="color" value="#000000" />
+                    <label class="stroke-toggle">
+                      <input id="lyricStrokeEnabledCheck" type="checkbox" />
+                      <span>Viền</span>
+                    </label>
+                  </div>
+                </div>
+              </div>
+              <div class="layout-desc">💡 Kéo thả vị trí &amp; kích thước Lyric trực tiếp bằng <strong>khung 4 góc</strong> trên màn hình Preview.</div>
+            </div>
+
+            <!-- Hidden legacy vertical position controls preserved for app.js state sync -->
+            <div class="hidden" aria-hidden="true">
+              <select id="lyricPositionSelect"></select>
+              <strong id="lyricYPercentVal">76%</strong>
+              <input id="lyricYPercentRange" type="range" min="10" max="90" step="1" value="76" />
+              <button type="button" class="zone-btn" data-pos="top_safe" data-y="18">Trên</button>
+              <button type="button" class="zone-btn" data-pos="center" data-y="50">Giữa</button>
+              <button type="button" class="zone-btn" data-pos="bottom_safe" data-y="76">Dưới</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 4: Sóng nhạc & Nhãn (Unified single Song Title / Artist pair) -->
+        <div class="settings-tab-panel hidden" data-tab-panel="visualizer">
+          <div class="group">
+            <div class="field-col filter-box viz-box">
+              <div class="label-with-btn">
+                <label class="group-title">🎧 Sóng nhạc, Đĩa than &amp; Nhãn</label>
+                <button id="btnResetVizBoxesQuick" type="button" class="link-btn">↺ Mặc định</button>
+              </div>
+              <label class="checkbox-box compact-check">
+                <input id="visualizerWaveCheck" type="checkbox" />
+                <span>〰️ Hiển thị thanh sóng nhạc (Visualizer)</span>
+              </label>
+              <label class="checkbox-box compact-check">
+                <input id="visualizerVinylCheck" type="checkbox" />
+                <span>💿 Hiển thị đĩa than xoay (Vinyl)</span>
+              </label>
+              <label class="checkbox-box compact-check">
+                <input id="songBadgeEnabledCheck" type="checkbox" />
+                <span>🏷️ Hiển thị nhãn "Now Playing"</span>
+              </label>
+            </div>
+
+            <div class="lyric-custom-box song-badge-box">
+              <span class="ai-config-title">🎵 Thông tin bài hát (Đồng bộ Sóng nhạc, Đĩa than &amp; Nhãn)</span>
+              <div class="field-col">
+                <label for="vizSongInput">Tên bài hát</label>
+                <input id="vizSongInput" type="text" placeholder="VD: Nơi Này Có Anh" />
+              </div>
+              <div class="field-col">
+                <label for="vizArtistInput">Nghệ sĩ / Ca sĩ</label>
+                <input id="vizArtistInput" type="text" placeholder="VD: Sơn Tùng M-TP" />
+              </div>
+              <div class="layout-desc">Thông tin tự động đồng bộ cho Sóng nhạc, Đĩa than, Nhãn Now Playing và Khung Spotify/Retro. Kéo thả vị trí trực tiếp trên Preview bằng khung 4 góc.</div>
+            </div>
+
+            <!-- Hidden duplicate inputs preserved & synced bi-directionally with vizSongInput / vizArtistInput -->
+            <div class="hidden" aria-hidden="true">
+              <input id="songBadgeTitleInput" type="text" />
+              <input id="songBadgeArtistInput" type="text" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- STICKY FOOTER AT BOTTOM OF RIGHT COLUMN -->
+      <div class="render-footer">
+        <div class="footer-name-row">
+          <label for="outputNameInput">Tên file</label>
+          <input id="outputNameInput" type="text" placeholder="vd: studio_video_final" />
+        </div>
+        <div class="batch-export-row">
+          <span class="batch-label">Xuất thêm:</span>
+          <label class="batch-check"><input type="checkbox" class="batch-ratio-check" value="9:16" /> 9:16</label>
+          <label class="batch-check"><input type="checkbox" class="batch-ratio-check" value="16:9" /> 16:9</label>
+          <label class="batch-check"><input type="checkbox" class="batch-ratio-check" value="1:1" /> 1:1</label>
+        </div>
+        <div id="progressBox" class="progress-box hidden">
+          <div class="progress-top">
+            <span id="progressText">Đang xử lý... 0%</span>
+            <span id="progressEta"></span>
+          </div>
+          <div class="progress-track">
+            <div id="progressFill" class="progress-fill" style="width: 0%"></div>
+          </div>
+        </div>
+        <div id="errorBanner" class="error-banner hidden"></div>
+        <div class="render-actions">
+          <button id="btnRenderMirror" class="btn btn-export btn-lg" type="button">🎬 Xuất Video MP4</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      let _audioCtx = null;
+      const _sourceMap = new WeakMap();
+      const _analyserMap = new WeakMap();
+      const _gainMap = new WeakMap();
+      let _rafId = null;
+      let _prevBass = 0;
+      let _lastRecordedBeat = -1;
+      let _liveBeatWallSec = -10;
+      let _liveBeatIdx = 0;
+      window.__vfxDetectedBeats = [];
+
+      function resetVfxVisuals() {
+        const canvas = document.getElementById("previewCanvas");
+        const flash = document.getElementById("vfxFlashOverlay");
+        const vig = document.getElementById("vfxVignetteOverlay");
+        const edgeCanvas = document.getElementById("vfxEdgeCanvas");
+        const rOff = document.getElementById("vfxRgbOffsetR");
+        const bOff = document.getElementById("vfxRgbOffsetB");
+        const dot = document.getElementById("proVfxBeatDot");
+        if (canvas) {
+          canvas.classList.remove("vfx-active");
+          canvas.style.transform = "";
+          canvas.style.filter = "";
+        }
+        if (flash) flash.style.opacity = "0";
+        if (vig) {
+          vig.style.opacity = "0";
+          vig.style.background = "";
+        }
+        if (edgeCanvas) {
+          edgeCanvas.classList.add("hidden");
+        }
+        if (rOff) rOff.setAttribute("dx", "0");
+        if (bOff) bOff.setAttribute("dx", "0");
+        if (dot) {
+          dot.style.transform = "";
+          dot.style.boxShadow = "";
+          dot.style.opacity = "";
+        }
+      }
+
+      window.stopBeatVFX = function stopBeatVFX() {
+        if (_rafId) {
+          cancelAnimationFrame(_rafId);
+          _rafId = null;
+        }
+        resetVfxVisuals();
+      };
+
+      window.setAudioElementGain = function setAudioElementGain(audioElement, vol) {
+        if (!audioElement) return;
+        const safeVol = Math.max(0, Math.min(1.5, Number(vol) || 0));
+        const g = _gainMap.get(audioElement);
+        if (g) {
+          g.gain.value = safeVol;
+          audioElement.volume = 1.0;
+        } else {
+          audioElement.volume = Math.min(1.0, safeVol);
+        }
+      };
+
+      window.ensureAudioAnalyser = function ensureAudioAnalyser(audioElement) {
+        if (!audioElement || !(window.AudioContext || window.webkitAudioContext)) {
+          return { analyser: null, freqData: null };
+        }
+        try {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (!_audioCtx) _audioCtx = new Ctx();
+          if (_audioCtx.state === "suspended") {
+            _audioCtx.resume().catch(() => {});
+          }
+          let src = _sourceMap.get(audioElement);
+          let analyser = _analyserMap.get(audioElement) || null;
+          if (!src) {
+            src = _audioCtx.createMediaElementSource(audioElement);
+            const gain = _audioCtx.createGain();
+            gain.gain.value = Math.min(1.5, audioElement.volume || 1.0);
+            analyser = _audioCtx.createAnalyser();
+            analyser.fftSize = 256;
+            analyser.smoothingTimeConstant = 0.72;
+            src.connect(gain);
+            gain.connect(analyser);
+            analyser.connect(_audioCtx.destination);
+            _sourceMap.set(audioElement, src);
+            _gainMap.set(audioElement, gain);
+            _analyserMap.set(audioElement, analyser);
+          }
+          const freqData = analyser ? new Uint8Array(analyser.frequencyBinCount) : null;
+          window.__vfxAnalyser = analyser;
+          window.__vfxFreqData = freqData;
+          return { analyser, freqData };
+        } catch (e) {
+          return { analyser: null, freqData: null };
+        }
+      };
+
+      window.startBeatVFX = function startBeatVFX(audioElement) {
+        const sel = document.getElementById("proVfxSelect");
+        const mode = sel ? sel.value : "none";
+        if (!mode || mode === "none") {
+          window.stopBeatVFX();
+          return;
+        }
+
+        if (_rafId) {
+          cancelAnimationFrame(_rafId);
+          _rafId = null;
+        }
+
+        const { analyser, freqData } = window.ensureAudioAnalyser(audioElement);
+
+        const canvas = document.getElementById("previewCanvas");
+        if (canvas) canvas.classList.add("vfx-active");
+
+        function loop() {
+          const curSel = document.getElementById("proVfxSelect");
+          const curMode = curSel ? curSel.value : "none";
+          const playingAudio = audioElement && !audioElement.paused && !audioElement.ended;
+          const fallbackPreviewTime = typeof window.__vfxGetPreviewTime === "function" ? window.__vfxGetPreviewTime() : 0;
+
+          if (curMode === "none") {
+            window.stopBeatVFX();
+            return;
+          }
+
+          let bassNorm = 0;
+          if (analyser && freqData && playingAudio) {
+            analyser.getByteFrequencyData(freqData);
+            let sum = 0;
+            const bins = Math.min(10, freqData.length);
+            for (let i = 0; i < bins; i++) sum += freqData[i];
+            bassNorm = Math.min(1, Math.max(0, (sum / (bins * 255)) * 1.35));
+
+            const relT = Math.max(0, (audioElement.currentTime || 0) - (window.__vfxStartOffsetSec || 0));
+            if (bassNorm > 0.62 && bassNorm - _prevBass > 0.08 && relT - _lastRecordedBeat >= 0.25) {
+              _lastRecordedBeat = relT;
+              _liveBeatWallSec = performance.now() / 1000;
+              _liveBeatIdx += 1;
+              if (window.__vfxDetectedBeats.length < 180) {
+                window.__vfxDetectedBeats.push(Number(relT.toFixed(2)));
+              }
+            }
+            _prevBass = bassNorm;
+          }
+
+          const preBeats = Array.isArray(window.__vfxBeatTimes) ? window.__vfxBeatTimes : [];
+          const tNow = playingAudio
+            ? Math.max(0, (audioElement.currentTime || 0) - (window.__vfxStartOffsetSec || 0))
+            : fallbackPreviewTime;
+          let activeBeatIdx = _liveBeatIdx;
+          let activeBeatDt = (performance.now() / 1000) - _liveBeatWallSec;
+          if (preBeats.length) {
+            for (let i = preBeats.length - 1; i >= 0; i--) {
+              if (tNow >= preBeats[i]) {
+                const dt = tNow - preBeats[i];
+                if (dt <= 0.30) {
+                  activeBeatIdx = i;
+                  activeBeatDt = dt;
+                }
+                if (bassNorm < 0.05 && dt <= 0.16) {
+                  bassNorm = Math.max(bassNorm, 1 - dt / 0.16);
+                }
+                break;
+              }
+            }
+          }
+
+          const dot = document.getElementById("proVfxBeatDot");
+          if (dot) {
+            const hitDot = Math.max(0, (bassNorm - 0.22) / 0.78);
+            dot.style.transform = `scale(${(1 + hitDot * 0.55).toFixed(2)})`;
+            dot.style.opacity = `${(0.45 + hitDot * 0.55).toFixed(2)}`;
+            dot.style.boxShadow = hitDot > 0.12
+              ? `0 0 ${Math.round(6 + hitDot * 10)}px rgba(254, 44, 85, ${(0.55 + hitDot * 0.45).toFixed(2)})`
+              : "";
+          }
+
+          const flash = document.getElementById("vfxFlashOverlay");
+          const vig = document.getElementById("vfxVignetteOverlay");
+          const edgeCanvas = document.getElementById("vfxEdgeCanvas");
+          const rOff = document.getElementById("vfxRgbOffsetR");
+          const bOff = document.getElementById("vfxRgbOffsetB");
+          const c = document.getElementById("previewCanvas");
+
+          if (c) {
+            const vfxIntEl = document.getElementById("proVfxIntensityRange");
+            const rawVfxInt = vfxIntEl ? Number(vfxIntEl.value) : 80;
+            const vfxScale = Math.max(0, Math.min(1.5, (Number.isFinite(rawVfxInt) ? rawVfxInt : 80) / 100));
+            const hit = Math.max(0, (bassNorm - 0.32) / 0.68);
+            let tf = "";
+            let flt = "";
+            let flashOp = 0;
+            let vigOp = 0;
+            let vigBg = "";
+            let rgbPx = 0;
+            let showEdge = false;
+
+            if (vfxScale <= 0.001) {
+              // 0% intensity -> keep preview clean
+            } else if (curMode === "bass_zoom") {
+              tf = `scale(${(1 + hit * 0.12 * vfxScale).toFixed(3)})`;
+            } else if (curMode === "heartbeat_pulse") {
+              let zDelta = 0;
+              if (activeBeatDt >= 0 && activeBeatDt <= 0.25) {
+                if (activeBeatDt < 0.08) {
+                  zDelta = 0.06 - 0.04 * (activeBeatDt / 0.08);
+                } else if (activeBeatDt < 0.14) {
+                  zDelta = 0.02 + 0.03 * ((activeBeatDt - 0.08) / 0.06);
+                } else {
+                  zDelta = 0.05 * (1 - (activeBeatDt - 0.14) / 0.11);
+                }
+              } else {
+                zDelta = hit * 0.05;
+              }
+              tf = `scale(${(1 + zDelta * vfxScale).toFixed(3)})`;
+            } else if (curMode === "bass_swing") {
+              const env = (activeBeatDt >= 0 && activeBeatDt <= 0.22) ? (1 - activeBeatDt / 0.22) : hit * 0.7;
+              const dir = (activeBeatIdx % 2 === 0) ? 1 : -1;
+              const z = 1 + 0.04 * env * vfxScale;
+              const deg = dir * 1.8 * env * vfxScale;
+              tf = `scale(${z.toFixed(3)}) rotate(${deg.toFixed(2)}deg)`;
+            } else if (curMode === "bass_glow") {
+              const env = (activeBeatDt >= 0 && activeBeatDt <= 0.18) ? (1 - activeBeatDt / 0.18) : hit * 0.85;
+              flt = `brightness(${(1 + 0.08 * env * vfxScale).toFixed(3)}) saturate(${(1 + 0.15 * env * vfxScale).toFixed(3)})`;
+            } else if (curMode === "dolly_punch") {
+              const u = (activeBeatDt >= 0 && activeBeatDt <= 0.24) ? (1 - activeBeatDt / 0.24) : 0;
+              const ease = Math.max(u * u, hit * 0.8);
+              tf = `scale(${(1 + 0.07 * ease * vfxScale).toFixed(3)})`;
+              flt = `contrast(${(1 + 0.10 * ease * vfxScale).toFixed(3)})`;
+            } else if (curMode === "chromatic_edge") {
+              const env = (activeBeatDt >= 0 && activeBeatDt <= 0.16) ? (1 - activeBeatDt / 0.16) : hit;
+              rgbPx = Math.round(env * 6 * vfxScale);
+              if (rgbPx > 0 && edgeCanvas) {
+                showEdge = true;
+                const cW = c.offsetWidth || c.width || 360;
+                const cH = c.offsetHeight || c.height || 640;
+                if (edgeCanvas.width !== c.width || edgeCanvas.height !== c.height) {
+                  edgeCanvas.width = c.width;
+                  edgeCanvas.height = c.height;
+                }
+                edgeCanvas.style.left = `${c.offsetLeft}px`;
+                edgeCanvas.style.top = `${c.offsetTop}px`;
+                edgeCanvas.style.width = `${cW}px`;
+                edgeCanvas.style.height = `${cH}px`;
+                const eCtx = edgeCanvas.getContext("2d");
+                if (eCtx) {
+                  eCtx.clearRect(0, 0, edgeCanvas.width, edgeCanvas.height);
+                  eCtx.save();
+                  eCtx.filter = "url(#vfxRgbFilter)";
+                  eCtx.drawImage(c, 0, 0, edgeCanvas.width, edgeCanvas.height);
+                  eCtx.filter = "none";
+                  eCtx.globalCompositeOperation = "destination-out";
+                  const cx = edgeCanvas.width / 2;
+                  const cy = edgeCanvas.height / 2;
+                  const rad = Math.max(cx, cy) * 1.15;
+                  const grad = eCtx.createRadialGradient(cx, cy, rad * 0.34, cx, cy, rad * 0.84);
+                  grad.addColorStop(0, "rgba(0,0,0,1)");
+                  grad.addColorStop(1, "rgba(0,0,0,0)");
+                  eCtx.fillStyle = grad;
+                  eCtx.fillRect(0, 0, edgeCanvas.width, edgeCanvas.height);
+                  eCtx.restore();
+                }
+              }
+            } else if (curMode === "vignette_pump") {
+              const env = (activeBeatDt >= 0 && activeBeatDt <= 0.20) ? (1 - activeBeatDt / 0.20) : hit;
+              if (vig) {
+                vig.style.left = `${c.offsetLeft}px`;
+                vig.style.top = `${c.offsetTop}px`;
+                vig.style.width = `${c.offsetWidth || c.width}px`;
+                vig.style.height = `${c.offsetHeight || c.height}px`;
+              }
+              const innerPct = Math.max(18, 56 - env * 18 * vfxScale).toFixed(1);
+              const edgeAlpha = Math.min(0.95, 0.28 + env * 0.48 * vfxScale).toFixed(3);
+              vigOp = 1;
+              vigBg = `radial-gradient(ellipse at center, rgba(0,0,0,0) ${innerPct}%, rgba(0,0,0,${edgeAlpha}) 100%)`;
+            } else if (curMode === "rgb_glitch") {
+              rgbPx = Math.round(hit * 10 * vfxScale);
+              if (rgbPx > 0) flt = "url(#vfxRgbFilter)";
+            } else if (curMode === "camera_shake") {
+              const ang = (Math.random() - 0.5) * hit * 3.2 * vfxScale;
+              const sx = ((Math.random() - 0.5) * hit * 18 * vfxScale).toFixed(1);
+              const sy = ((Math.random() - 0.5) * hit * 18 * vfxScale).toFixed(1);
+              tf = `scale(${(1 + hit * 0.06 * vfxScale).toFixed(3)}) translate(${sx}px, ${sy}px) rotate(${ang.toFixed(2)}deg)`;
+            } else if (curMode === "flash_strobe") {
+              flt = `brightness(${(1 + hit * 0.38 * vfxScale).toFixed(3)}) contrast(${(1 + hit * 0.22 * vfxScale).toFixed(3)})`;
+              flashOp = Math.min(0.65, hit * 0.35 * vfxScale);
+            } else if (curMode === "bass_combo") {
+              const sx = ((Math.random() - 0.5) * hit * 14 * vfxScale).toFixed(1);
+              const sy = ((Math.random() - 0.5) * hit * 14 * vfxScale).toFixed(1);
+              tf = `scale(${(1 + hit * 0.12 * vfxScale).toFixed(3)}) translate(${sx}px, ${sy}px)`;
+              rgbPx = Math.round(hit * 8 * vfxScale);
+              flt = rgbPx > 0
+                ? `url(#vfxRgbFilter) brightness(${(1 + hit * 0.24 * vfxScale).toFixed(3)})`
+                : `brightness(${(1 + hit * 0.24 * vfxScale).toFixed(3)})`;
+              flashOp = Math.min(0.55, hit * 0.22 * vfxScale);
+            }
+
+            c.style.transform = tf;
+            c.style.filter = flt;
+            if (rOff) rOff.setAttribute("dx", String(rgbPx));
+            if (bOff) bOff.setAttribute("dx", String(-rgbPx));
+            if (flash) flash.style.opacity = String(flashOp.toFixed(3));
+            if (vig) {
+              vig.style.opacity = String(vigOp);
+              if (vigBg) vig.style.background = vigBg;
+            }
+            if (edgeCanvas) edgeCanvas.classList.toggle("hidden", !showEdge);
+          }
+
+          if (playingAudio || document.getElementById("btnPlayPause")?.textContent === "❚❚") {
+            _rafId = requestAnimationFrame(loop);
+          } else {
+            _rafId = null;
+            resetVfxVisuals();
+          }
+        }
+
+        _rafId = requestAnimationFrame(loop);
+      };
+    })();
+  </script>
+  <script src="/static/app.js"></script>
+  <script>
+    /* CapCut Studio UI Glue: Left tabs, Header Ratio pills, Song Info 2-way Sync, Key AI Modal, Themed Frame Cards & Render Sync */
+    (function () {
+      // 1. Left Sidebar Tabs (Media / Mẫu & Khung)
+      const leftTabs = document.querySelectorAll(".left-tab");
+      const leftPanels = document.querySelectorAll(".left-tab-panel");
+      leftTabs.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const target = btn.dataset.leftTab;
+          leftTabs.forEach((b) => b.classList.toggle("active", b.dataset.leftTab === target));
+          leftPanels.forEach((p) => p.classList.toggle("hidden", p.dataset.leftPanel !== target));
+        });
+      });
+
+      // 2. Header Aspect Ratio Pills <-> #aspectRatioSelect
+      const ratioSel = document.getElementById("aspectRatioSelect");
+      const ratioPills = document.querySelectorAll(".ratio-pill");
+      function syncRatioPillsUI() {
+        if (!ratioSel) return;
+        const val = ratioSel.value || "9:16";
+        ratioPills.forEach((p) => p.classList.toggle("active", p.dataset.ratio === val));
+      }
+      ratioPills.forEach((pill) => {
+        pill.addEventListener("click", () => {
+          if (!ratioSel) return;
+          const r = pill.dataset.ratio;
+          ratioSel.value = r;
+          ratioSel.dispatchEvent(new Event("change", { bubbles: true }));
+          syncRatioPillsUI();
+        });
+      });
+      if (ratioSel) {
+        ratioSel.addEventListener("change", syncRatioPillsUI);
+      }
+
+      // 3. Unified Song Title & Artist Sync (#vizSongInput <-> #songBadgeTitleInput, #vizArtistInput <-> #songBadgeArtistInput)
+      const vizSong = document.getElementById("vizSongInput");
+      const vizArtist = document.getElementById("vizArtistInput");
+      const sbTitle = document.getElementById("songBadgeTitleInput");
+      const sbArtist = document.getElementById("songBadgeArtistInput");
+
+      function pushVizToBadge() {
+        if (vizSong && sbTitle && sbTitle.value !== vizSong.value) {
+          sbTitle.value = vizSong.value;
+          sbTitle.dispatchEvent(new Event("input", { bubbles: true }));
+        }
+        if (vizArtist && sbArtist && sbArtist.value !== vizArtist.value) {
+          sbArtist.value = vizArtist.value;
+          sbArtist.dispatchEvent(new Event("input", { bubbles: true }));
+        }
+      }
+      if (vizSong) vizSong.addEventListener("input", pushVizToBadge);
+      if (vizArtist) vizArtist.addEventListener("input", pushVizToBadge);
+
+      let lastSbTitle = sbTitle ? sbTitle.value : "";
+      let lastSbArtist = sbArtist ? sbArtist.value : "";
+      let lastRatio = ratioSel ? ratioSel.value : "";
+      function pollProgrammaticSync() {
+        if (ratioSel && ratioSel.value !== lastRatio) {
+          lastRatio = ratioSel.value;
+          syncRatioPillsUI();
+        }
+        if (sbTitle && vizSong) {
+          if (sbTitle.value !== lastSbTitle) {
+            lastSbTitle = sbTitle.value;
+            if (sbTitle.value && vizSong.value !== sbTitle.value) {
+              vizSong.value = sbTitle.value;
+              vizSong.dispatchEvent(new Event("input", { bubbles: true }));
+            }
+          } else if (vizSong.value && sbTitle.value !== vizSong.value) {
+            sbTitle.value = vizSong.value;
+            lastSbTitle = sbTitle.value;
+            sbTitle.dispatchEvent(new Event("input", { bubbles: true }));
+          }
+        }
+        if (sbArtist && vizArtist) {
+          if (sbArtist.value !== lastSbArtist) {
+            lastSbArtist = sbArtist.value;
+            if (sbArtist.value && vizArtist.value !== sbArtist.value) {
+              vizArtist.value = sbArtist.value;
+              vizArtist.dispatchEvent(new Event("input", { bubbles: true }));
+            }
+          } else if (vizArtist.value && sbArtist.value !== vizArtist.value) {
+            sbArtist.value = vizArtist.value;
+            lastSbArtist = sbArtist.value;
+            sbArtist.dispatchEvent(new Event("input", { bubbles: true }));
+          }
+        }
+      }
+      setInterval(pollProgrammaticSync, 350);
+
+      // 4. Visual Themed Frame Cards in Mẫu & Khung synced with #themedFrameSelect
+      const themedSel = document.getElementById("themedFrameSelect");
+      const themedGrid = document.getElementById("themedFramesGrid");
+      const FRAME_ICONS = {
+        none: "🚫",
+        spotify: "🎵",
+        vhs_1998: "📼",
+        vhs: "📼",
+        retro_win: "💾",
+        polaroid: "📸",
+        film_strip: "🎞️",
+        cinema_bar: "🎬",
+        neon_border: "🌈",
+      };
+      function renderThemedFrameCards() {
+        if (!themedSel || !themedGrid) return;
+        const opts = Array.from(themedSel.options || []);
+        if (!opts.length) return;
+        themedGrid.innerHTML = "";
+        opts.forEach((opt) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "themed-frame-card" + (opt.value === themedSel.value ? " active" : "");
+          const icon = FRAME_ICONS[opt.value] || (opt.value.includes("vhs") ? "📼" : opt.value.includes("retro") ? "💾" : opt.value.includes("spotify") ? "🎵" : "🖼️");
+          const shortName = opt.textContent.split(" (")[0];
+          btn.title = opt.textContent;
+          btn.innerHTML = `<span class="tf-icon">${icon}</span><span class="tf-name">${shortName}</span>`;
+          btn.addEventListener("click", () => {
+            themedSel.value = opt.value;
+            themedSel.dispatchEvent(new Event("change", { bubbles: true }));
+            renderThemedFrameCards();
+          });
+          themedGrid.appendChild(btn);
+        });
+      }
+      if (themedSel) {
+        const obs = new MutationObserver(renderThemedFrameCards);
+        obs.observe(themedSel, { childList: true });
+        themedSel.addEventListener("change", renderThemedFrameCards);
+        renderThemedFrameCards();
+      }
+
+      // 5. Key AI Popup Modal Close handlers
+      const aiModal = document.getElementById("aiConfigBox");
+      const btnCloseAi = document.getElementById("btnCloseAiModal");
+      const btnToggleAi = document.getElementById("btnToggleAiConfig");
+      if (btnCloseAi && aiModal) {
+        btnCloseAi.addEventListener("click", () => aiModal.classList.add("hidden"));
+      }
+      document.addEventListener("click", (e) => {
+        if (!aiModal || aiModal.classList.contains("hidden")) return;
+        if (aiModal.contains(e.target)) return;
+        if (btnToggleAi && btnToggleAi.contains(e.target)) return;
+        aiModal.classList.add("hidden");
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && aiModal && !aiModal.classList.contains("hidden")) {
+          aiModal.classList.add("hidden");
+        }
+      });
+
+      // 6. Auto-activate 4-corner Transform mode when clicking a target pill directly
+      const btnToggleTf = document.getElementById("btnToggleTransformMode");
+      const tfPills = document.getElementById("transformTargetPills");
+      if (tfPills && btnToggleTf) {
+        tfPills.querySelectorAll(".tb-target-chip").forEach((chip) => {
+          chip.addEventListener("click", () => {
+            if (!btnToggleTf.classList.contains("active")) {
+              btnToggleTf.click();
+            }
+          });
+        });
+      }
+      const btnResetVizQuick = document.getElementById("btnResetVizBoxesQuick");
+      const btnResetTf = document.getElementById("btnResetTransformBoxes");
+      if (btnResetVizQuick && btnResetTf) {
+        btnResetVizQuick.addEventListener("click", () => btnResetTf.click());
+      }
+
+      // 7. Highlight bottom timeline when clicking autoSyncDurationBadge
+      const autoSyncBadge = document.getElementById("autoSyncDurationBadge");
+      const tlDock = document.getElementById("audioTimelineDock");
+      if (autoSyncBadge && tlDock) {
+        autoSyncBadge.addEventListener("click", () => {
+          tlDock.classList.add("highlight-pulse");
+          setTimeout(() => tlDock.classList.remove("highlight-pulse"), 900);
+        });
+      }
+
+      // 8. Mirror Header Render Progress % & Footer Render Button
+      const btnRender = document.getElementById("btnRender");
+      const btnRenderMirror = document.getElementById("btnRenderMirror");
+      const progressFill = document.getElementById("progressFill");
+      const headerProgWrap = document.getElementById("headerProgressWrap");
+      const headerProgFill = document.getElementById("headerProgressFill");
+      const headerProgPct = document.getElementById("headerProgressPct");
+
+      if (btnRender && btnRenderMirror) {
+        btnRenderMirror.addEventListener("click", () => btnRender.click());
+        const syncRenderUI = () => {
+          const isRendering = btnRender.classList.contains("is-rendering");
+          btnRenderMirror.disabled = btnRender.disabled;
+          btnRenderMirror.textContent = btnRender.textContent;
+          btnRenderMirror.classList.toggle("is-rendering", isRendering);
+          const pctStyle = btnRender.style.getPropertyValue("--btn-progress");
+          if (pctStyle) {
+            btnRenderMirror.style.setProperty("--btn-progress", pctStyle);
+          } else {
+            btnRenderMirror.style.removeProperty("--btn-progress");
+          }
+          if (headerProgWrap && headerProgFill && headerProgPct) {
+            headerProgWrap.classList.toggle("hidden", !isRendering);
+            const w = (progressFill && progressFill.style.width) || pctStyle || "0%";
+            headerProgFill.style.width = w;
+            headerProgPct.textContent = w;
+          }
+        };
+        const rObs = new MutationObserver(syncRenderUI);
+        rObs.observe(btnRender, { attributes: true, childList: true, characterData: true, subtree: true });
+        if (progressFill) {
+          rObs.observe(progressFill, { attributes: true });
+        }
+      }
+
+      // 9. Keep audio waveform canvases crisp when timeline lane resizes
+      ["waveformTrack", "waveformTrack2"].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el && typeof ResizeObserver === "function") {
+          new ResizeObserver(() => {
+            window.dispatchEvent(new Event("resize"));
+          }).observe(el);
+        }
+      });
+      // 10. Sync Pro VFX Beat Dot armed state with #proVfxSelect
+      const vfxSel = document.getElementById("proVfxSelect");
+      const vfxDot = document.getElementById("proVfxBeatDot");
+      function syncVfxDotArmed() {
+        if (!vfxSel || !vfxDot) return;
+        vfxDot.classList.toggle("is-armed", Boolean(vfxSel.value && vfxSel.value !== "none"));
+      }
+      if (vfxSel && vfxDot) {
+        vfxSel.addEventListener("change", syncVfxDotArmed);
+        new MutationObserver(syncVfxDotArmed).observe(vfxSel, { attributes: true });
+        syncVfxDotArmed();
+      }
+
+      // 11. Lyric Editor Sub-Tabs (📋 Sửa từng câu / 📝 Văn bản .LRC)
+      const lyricSubTabs = document.querySelectorAll(".lyric-subtab");
+      const lyricSubPanels = document.querySelectorAll(".lyric-subpanel");
+      lyricSubTabs.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const target = btn.dataset.lyricTab;
+          lyricSubTabs.forEach((b) => b.classList.toggle("active", b.dataset.lyricTab === target));
+          lyricSubPanels.forEach((p) => p.classList.toggle("hidden", p.dataset.lyricPanel !== target));
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
